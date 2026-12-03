@@ -45,6 +45,7 @@
 }
 
 .dashboard-search input {
+    
     flex: 1;
     min-width: 0;
     height: 100%;
@@ -53,6 +54,16 @@
     background: transparent;
     font-size: 16px;
     color: var(--color-text);
+}
+
+.dashboard-search:focus-within:after{
+    content: "Press Enter";
+    color: var(--color-text-muted);
+    border-radius: 15px;
+    padding: 0 10px;
+    font-size: 16px;
+    background-color: #1f293f;
+    position: relative;
 }
 
 .dashboard-search input::placeholder {

@@ -12,7 +12,6 @@ import {
 
 import GamesHeader from "../../../../components/games/gamesHeader/GamesHeader";
 import GamesSearchBar from "../../../../components/games/gamesSearchBar/GamesSearchBar";
-import GamesTabs from "../../../../components/games/gamesTabs/GamesTabs";
 import GamesEmpty from "../../../../components/games/gamesEmpty/GamesEmpty";
 import LibraryGameCard from "../../../../components/games/libraryGameCard/LibraryGameCard";
 import WishlistModal from "../../../../components/games/wishlistModal/WishlistModal";
@@ -25,8 +24,16 @@ import IDashboardStat from "../../../../core/interfaces/models/dashboard/IDashbo
 import useDelayedInput from "../../../../hooks/useDelayedInput";
 import useLoadData from "../../../../hooks/useLoadData";
 import useUrlFilters from "../../../../hooks/useUrlFilters";
-import { getLibraryGames, libraryFacets } from "../../../../services/libraryService";
-import { ALL, genres, playtimeOptions, ratingOptions } from "../../../../utils/gameFilters";
+import {
+  getLibraryGames,
+  libraryFacets,
+} from "../../../../services/libraryService";
+import {
+  ALL,
+  genres,
+  playtimeOptions,
+  ratingOptions,
+} from "../../../../utils/gameFilters";
 
 // The URL query string is the whole state of this tab: /games?tab=library&status=playing&page=2
 // A value equal to its default is left out, so the clean page is just /games?tab=library
@@ -59,17 +66,22 @@ const genreOptions = [
 ];
 
 export default function LibraryTab() {
-  const { filters, queryString, setFilter, clearFilters } = useUrlFilters(defaults);
+  const { filters, queryString, setFilter, clearFilters } =
+    useUrlFilters(defaults);
 
   // The search box shows every keystroke, but the URL (and the server) only hear about it
   // once the user stops typing
-  const [searchText, setSearchText] = useDelayedInput(filters.q, (text) => setFilter("q", text));
+  const [searchText, setSearchText] = useDelayedInput(filters.q, (text) =>
+    setFilter("q", text),
+  );
 
   // The dashboard's wishlist link arrives as /games?tab=library&wishlist=open. That only decides
   // whether the modal starts open. Then the param is removed from the URL, so it never becomes
   // part of `queryString` (which would reload the library) and a refresh does not reopen the modal.
   const [searchParams, setSearchParams] = useSearchParams();
-  const [wishlistOpen, setWishlistOpen] = useState(searchParams.get("wishlist") === "open");
+  const [wishlistOpen, setWishlistOpen] = useState(
+    searchParams.get("wishlist") === "open",
+  );
 
   useEffect(() => {
     if (!searchParams.has("wishlist")) return;
@@ -89,10 +101,30 @@ export default function LibraryTab() {
   const counts = library?.counts;
 
   const stats: IDashboardStat[] = [
-    { id: "all", value: String(counts?.all ?? "–"), label: "All games", icon: IoGameControllerOutline },
-    { id: "playing", value: String(counts?.playing ?? "–"), label: "Playing", icon: IoPlayOutline },
-    { id: "saved", value: String(counts?.saved ?? "–"), label: "Saved", icon: IoSaveOutline },
-    { id: "completed", value: String(counts?.completed ?? "–"), label: "Completed", icon: IoCheckmarkOutline },
+    {
+      id: "all",
+      value: String(counts?.all ?? "–"),
+      label: "All games",
+      icon: IoGameControllerOutline,
+    },
+    {
+      id: "playing",
+      value: String(counts?.playing ?? "–"),
+      label: "Playing",
+      icon: IoPlayOutline,
+    },
+    {
+      id: "saved",
+      value: String(counts?.saved ?? "–"),
+      label: "Saved",
+      icon: IoSaveOutline,
+    },
+    {
+      id: "completed",
+      value: String(counts?.completed ?? "–"),
+      label: "Completed",
+      icon: IoCheckmarkOutline,
+    },
   ];
 
   const statusOptions = [
@@ -113,85 +145,81 @@ export default function LibraryTab() {
   return (
     <>
       <GamesHeader
-        title="LIBRARY"
+        tabHeader="Library"
         subtitle="Every adventure, organized. Play at your own pace."
         statusIcon={IoLibraryOutline}
         statusText="Your collection is up to date"
-        action={
-          <button
-            type="button"
-            className="library-wishlist-button"
-            aria-haspopup="dialog"
-            onClick={() => setWishlistOpen(true)}
-          >
-            View Wishlist
-            <IoArrowForward size={18} />
-          </button>
-        }
+        active="library"
       />
 
       <StatsRow stats={stats} />
 
-      <div className="games-toolbar">
-        <GamesSearchBar
-          placeholder="Search your library"
-          query={searchText}
-          onQueryChange={setSearchText}
-          sortValue={filters.sort}
-          sortOptions={sortOptions}
-          onSortChange={(next) => setFilter("sort", next)}
-        />
-        <FilterChips
-          label="Status"
-          value={filters.status}
-          options={statusOptions}
-          onChange={(next) => setFilter("status", next)}
-        />
-        <div className="games-filters">
-          <FilterSelect
-            label="Platform"
-            value={filters.platform}
-            options={libraryFacets.platforms}
-            onChange={(next) => setFilter("platform", next)}
+      <GamesSearchBar
+        placeholder="Search your library"
+        query={searchText}
+        onQueryChange={setSearchText}
+        sortValue={filters.sort}
+        sortOptions={sortOptions}
+        onSortChange={(next) => setFilter("sort", next)}
+      />
+      <div className="library-toolbar-wishlist">
+        <div className="games-toolbar">
+          <FilterChips
+            label="Status"
+            value={filters.status}
+            options={statusOptions}
+            onChange={(next) => setFilter("status", next)}
           />
-          <FilterSelect
-            label="Genre"
-            value={filters.genre}
-            options={genreOptions}
-            onChange={(next) => setFilter("genre", next)}
-          />
-          <FilterSelect
-            label="Developer"
-            value={filters.developer}
-            options={libraryFacets.developers}
-            onChange={(next) => setFilter("developer", next)}
-          />
-          <FilterSelect
-            label="Release Year"
-            value={filters.year}
-            options={libraryFacets.years}
-            onChange={(next) => setFilter("year", next)}
-          />
-          <FilterSelect
-            label="Rating"
-            value={filters.rating}
-            options={ratingOptions}
-            onChange={(next) => setFilter("rating", next)}
-          />
-          <FilterSelect
-            label="Playtime"
-            value={filters.playtime}
-            options={playtimeOptions}
-            onChange={(next) => setFilter("playtime", next)}
-          />
+          <div className="games-filters">
+            <FilterSelect
+              label="Genre"
+              value={filters.genre}
+              options={genreOptions}
+              onChange={(next) => setFilter("genre", next)}
+            />
+            <FilterSelect
+              label="Developer"
+              value={filters.developer}
+              options={libraryFacets.developers}
+              onChange={(next) => setFilter("developer", next)}
+            />
+            <FilterSelect
+              label="Release Year"
+              value={filters.year}
+              options={libraryFacets.years}
+              onChange={(next) => setFilter("year", next)}
+            />
+            <FilterSelect
+              label="Rating"
+              value={filters.rating}
+              options={ratingOptions}
+              onChange={(next) => setFilter("rating", next)}
+            />
+            <FilterSelect
+              label="Playtime"
+              value={filters.playtime}
+              options={playtimeOptions}
+              onChange={(next) => setFilter("playtime", next)}
+            />
+          </div>
         </div>
+        <button
+          type="button"
+          className="library-wishlist-button"
+          aria-haspopup="dialog"
+          onClick={() => setWishlistOpen(true)}
+        >
+          View Wishlist
+          <IoArrowForward size={18} />
+        </button>
       </div>
-
-      <GamesTabs active="library" />
 
       <section className="games-results">
         {library !== null && library.games.length === 0 && (
-          <GamesEmpty message="No games match your search and filters." onReset={resetFilters} />
+          <GamesEmpty
+            message="No games match your search and filters."
+            onReset={resetFilters}
+          />
         )}
 
         {library !== null && library.games.length > 0 && (
@@ -203,7 +231,11 @@ export default function LibraryTab() {
         )}
 
         {library !== null && (
-          <PageNavigation page={library.page} pageCount={library.pageCount} onPageChange={changePage} />
+          <PageNavigation
+            page={library.page}
+            pageCount={library.pageCount}
+            onPageChange={changePage}
+          />
         )}
       </section>
 

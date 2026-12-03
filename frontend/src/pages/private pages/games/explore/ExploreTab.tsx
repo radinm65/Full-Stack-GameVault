@@ -2,7 +2,6 @@ import { IoGameControllerOutline } from "react-icons/io5";
 
 import GamesHeader from "../../../../components/games/gamesHeader/GamesHeader";
 import GamesSearchBar from "../../../../components/games/gamesSearchBar/GamesSearchBar";
-import GamesTabs from "../../../../components/games/gamesTabs/GamesTabs";
 import GamesEmpty from "../../../../components/games/gamesEmpty/GamesEmpty";
 import ExploreGameCard from "../../../../components/games/exploreGameCard/ExploreGameCard";
 import FilterChips from "../../../../components/filterChips/FilterChips";
@@ -26,7 +25,6 @@ import {
 const defaults = {
   q: "",
   genre: ALL,
-  platform: ALL,
   developer: ALL,
   year: ALL,
   rating: ALL,
@@ -60,16 +58,17 @@ export default function ExploreTab() {
   // The sort is a preference, not a filter, so it survives "Clear filters"
   const resetFilters = () => clearFilters(["sort"]);
 
-  const platformLabel =
-    filters.platform === ALL ? "All platforms" : labelOf(exploreFacets.platforms, filters.platform);
+  // const platformLabel =
+  //   filters.platform === ALL ? "All platforms" : labelOf(exploreFacets.platforms, filters.platform);
 
   return (
     <>
       <GamesHeader
-        title="GAMES"
+        tabHeader="Explore"
         subtitle="Follow your curiosity. Find your next favorite."
         statusIcon={IoGameControllerOutline}
         statusText="Curated for your PC library"
+        active="explore"
       />
 
       <div className="games-toolbar">
@@ -88,12 +87,6 @@ export default function ExploreTab() {
           onChange={(next) => setFilter("genre", next)}
         />
         <div className="games-filters">
-          <FilterSelect
-            label="Platform"
-            value={filters.platform}
-            options={exploreFacets.platforms}
-            onChange={(next) => setFilter("platform", next)}
-          />
           <FilterSelect
             label="Developer"
             value={filters.developer}
@@ -121,11 +114,10 @@ export default function ExploreTab() {
         </div>
       </div>
 
-      <GamesTabs active="explore" />
 
       <section className="games-results">
         <p className="games-results-title">
-          Infinite games for you · {platformLabel} · {labelOf(genreOptions, filters.genre)}
+          Infinite games for you · {labelOf(genreOptions, filters.genre)}
         </p>
 
         {games !== null && games.length === 0 && (

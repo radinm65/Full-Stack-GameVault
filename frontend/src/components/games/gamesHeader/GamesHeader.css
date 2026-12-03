@@ -1,7 +1,13 @@
 .games-header {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 15px;
     gap: 28px;
+}
+
+.games-header h2{
+    color: var(--color-text-muted);
 }
 
 .games-header-text {
@@ -39,12 +45,42 @@
     align-items: center;
     gap: 10px;
     font-size: 13px;
+    margin-top: 15px;
     color: var(--color-text-muted);
 }
 
 .games-header-status p svg {
     flex-shrink: 0;
     color: var(--color-accent);
+}
+
+.navigate-tab-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 22px;
+    border: 2px solid var(--color-accent);
+    border-radius: 10px;
+    background: none;
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.navigate-tab-button:hover{
+    background-color: var(--color-accent);
+    color: #ffffff;
+}
+
+.games-header-navigate{
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
 }
 
 @media (max-width: 768px) {

@@ -17,7 +17,6 @@ const dummyGames: IExploreGame[] = [
     year: 2022,
     genre: "Action",
     setting: "Open world",
-    platform: "PC",
     rating: 4.5,
     hoursToBeat: 20,
     achievements: 78,
@@ -32,7 +31,6 @@ const dummyGames: IExploreGame[] = [
     year: 2020,
     genre: "Action",
     setting: "Open world",
-    platform: "PC",
     rating: 4.3,
     hoursToBeat: 50,
     achievements: 44,
@@ -47,7 +45,6 @@ const dummyGames: IExploreGame[] = [
     year: 2021,
     genre: "Racing",
     setting: "Open world",
-    platform: "PC",
     rating: 4.6,
     hoursToBeat: 40,
     achievements: 60,
@@ -62,7 +59,6 @@ const dummyGames: IExploreGame[] = [
     year: 2019,
     genre: "Adventure",
     setting: "Open world",
-    platform: "PC",
     rating: 4.9,
     hoursToBeat: 60,
     achievements: 52,
@@ -77,7 +73,6 @@ const dummyGames: IExploreGame[] = [
     year: 2022,
     genre: "Adventure",
     setting: "Linear",
-    platform: "PC",
     rating: 4.8,
     hoursToBeat: 15,
     achievements: 36,
@@ -92,7 +87,6 @@ const dummyGames: IExploreGame[] = [
     year: 2023,
     genre: "RPG",
     setting: "Soulslike",
-    platform: "PC",
     rating: 3.9,
     hoursToBeat: 30,
     achievements: 50,
@@ -110,7 +104,6 @@ const sorters: Record<string, (a: IExploreGame, b: IExploreGame) => number> = {
 
 // ! Option lists for the filter dropdowns: replace with GET /api/games/facets
 export const exploreFacets = {
-  platforms: toOptions(dummyGames.map((game) => game.platform)),
   developers: toOptions(dummyGames.map((game) => game.developer)),
   years: toOptions(dummyGames.map((game) => game.year), true),
 };
@@ -135,7 +128,6 @@ export async function getExploreGames(
       (game) =>
         matchesText(game.title, params.get("q") ?? "") &&
         matchesOption(game.genre, filter("genre")) &&
-        matchesOption(game.platform, filter("platform")) &&
         matchesOption(game.developer, filter("developer")) &&
         matchesOption(game.year, filter("year")) &&
         matchesRating(game.rating, filter("rating")) &&

@@ -227,7 +227,6 @@ const countOf = (status: ILibraryGame["status"]) =>
 
 // ! Option lists for the filter dropdowns: replace with GET /api/library/facets
 export const libraryFacets = {
-  platforms: toOptions(owned.map((game) => game.platform)),
   developers: toOptions(owned.map((game) => game.developer)),
   years: toOptions(owned.map((game) => game.year), true),
 };

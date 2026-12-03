@@ -6,6 +6,11 @@
     border: var(--border);
     border-radius: 12px;
     background-color: var(--color-surface);
+    transition: 0.5s;
+}
+
+.goals-panel:hover{
+    transform: translateY(-5px);    
 }
 
 .goals-panel-header {

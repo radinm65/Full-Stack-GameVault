@@ -7,6 +7,11 @@
     border: var(--border);
     border-radius: 10px;
     background-color: var(--color-surface);
+    transition: 0.5s;
+}
+
+.stat-card:hover{
+    transform: translateY(-10px);
 }
 
 .stat-card-text h3 {
