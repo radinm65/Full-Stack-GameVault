@@ -1,4 +1,4 @@
-import "./LibraryGameCard.css";
+import "./VerticalGameCard.css";
 
 import { IoTrophyOutline } from "react-icons/io5";
 
@@ -7,7 +7,7 @@ import GameLink from "../gameLink/GameLink";
 import ILibraryGameCard from "../../../core/interfaces/props/games/ILibraryGameCard.props";
 import { statusLabels } from "../../../utils/gameStatus";
 
-export default function LibraryGameCard({ game }: ILibraryGameCard) {
+export default function VerticalGameCard({ game }: ILibraryGameCard) {
   const isWishlisted = game.status === "wishlisted";
 
   return (

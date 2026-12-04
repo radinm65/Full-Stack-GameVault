@@ -8,8 +8,8 @@ import CollectionCard from "../../../components/collections/collectionCard/Colle
 import CollectionGamesDialog from "../../../components/collections/collectionGamesDialog/CollectionGamesDialog";
 import CollectionNameDialog from "../../../components/collections/collectionNameDialog/CollectionNameDialog";
 import GamesEmpty from "../../../components/games/gamesEmpty/GamesEmpty";
-import GamesHeader from "../../../components/games/gamesHeader/GamesHeader";
-import GamesSearchBar from "../../../components/games/gamesSearchBar/GamesSearchBar";
+import GamesHeader from "../../../components/games/pageHeader/PageHeader";
+import GamesSearchBar from "../../../components/games/debounceSearchBar/DebounceSearchBar";
 
 import useDelayedInput from "../../../hooks/useDelayedInput";
 import useInfiniteScroll from "../../../hooks/useInfiniteScroll";
@@ -83,7 +83,7 @@ export default function Collections() {
 
   return (
     <div className="collections-page">
-      <GamesHeader title="Collections" subtitle="Every Collection Tells a Story." />
+      <GamesHeader title="Collections" tabHeader="" subtitle="Every Collection Tells a Story." />
 
       <GamesSearchBar
         placeholder="Search Collection Names"

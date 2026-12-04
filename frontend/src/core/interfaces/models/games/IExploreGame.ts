@@ -8,7 +8,6 @@ interface IExploreGame {
   year: number;
   genre: Genre;
   setting: string;
-  platform: string;
   rating: number;
   hoursToBeat: number;
   achievements: number;

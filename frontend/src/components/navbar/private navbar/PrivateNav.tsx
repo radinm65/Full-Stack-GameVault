@@ -9,7 +9,7 @@ import { FaPeopleGroup } from "react-icons/fa6";
 import { IoPersonCircleOutline } from "react-icons/io5";
 
 
-import "./PrivateNav.css"
+import "../Navbar.css"
 
 const navLinks: {
   label: string;

@@ -10,10 +10,10 @@ import {
   IoSaveOutline,
 } from "react-icons/io5";
 
-import GamesHeader from "../../../../components/games/gamesHeader/GamesHeader";
-import GamesSearchBar from "../../../../components/games/gamesSearchBar/GamesSearchBar";
+import GamesHeader from "../../../../components/games/pageHeader/PageHeader";
+import GamesSearchBar from "../../../../components/games/debounceSearchBar/DebounceSearchBar";
 import GamesEmpty from "../../../../components/games/gamesEmpty/GamesEmpty";
-import LibraryGameCard from "../../../../components/games/libraryGameCard/LibraryGameCard";
+import LibraryGameCard from "../../../../components/games/verticalGameCard/VerticalGameCard";
 import WishlistModal from "../../../../components/games/wishlistModal/WishlistModal";
 import StatsRow from "../../../../components/dashboard/statsRow/StatsRow";
 import FilterChips from "../../../../components/filterChips/FilterChips";
@@ -145,6 +145,7 @@ export default function LibraryTab() {
   return (
     <>
       <GamesHeader
+        title="GAMES"
         tabHeader="Library"
         subtitle="Every adventure, organized. Play at your own pace."
         statusIcon={IoLibraryOutline}

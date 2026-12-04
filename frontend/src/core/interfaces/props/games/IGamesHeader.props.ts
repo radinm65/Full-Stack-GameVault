@@ -4,13 +4,14 @@ import type { IconType } from "react-icons";
 import type GamesTab from "../../models/games/GamesTab";
 
 interface IGamesHeader {
-  tabHeader: string;
+  title: string;
+  tabHeader?: string;
   // Usually text. A page can pass different texts for desktop and phone.
   subtitle: ReactNode;
   // The line with the icon below the title. Leave out both when the page has none.
   statusIcon?: IconType;
   statusText?: string;
-  active: GamesTab;
+  active?: GamesTab;
 }
 
 export default IGamesHeader;

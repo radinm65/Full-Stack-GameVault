@@ -7,8 +7,8 @@ import CommunityPostCard from "../../../components/community/communityPostCard/C
 import CommunitySidebar from "../../../components/community/communitySidebar/CommunitySidebar";
 import FilterChips from "../../../components/filterChips/FilterChips";
 import GamesEmpty from "../../../components/games/gamesEmpty/GamesEmpty";
-import GamesHeader from "../../../components/games/gamesHeader/GamesHeader";
-import GamesSearchBar from "../../../components/games/gamesSearchBar/GamesSearchBar";
+import GamesHeader from "../../../components/games/pageHeader/PageHeader";
+import GamesSearchBar from "../../../components/games/debounceSearchBar/DebounceSearchBar";
 
 import useDelayedInput from "../../../hooks/useDelayedInput";
 import useInfiniteScroll from "../../../hooks/useInfiniteScroll";
@@ -88,6 +88,7 @@ export default function Community() {
     <div className="community-page">
       <GamesHeader
         title="COMMUNITY"
+        tabHeader=""
         subtitle={
           <>
             {/* The design has a different text on desktop and on a phone, the CSS shows one of them */}

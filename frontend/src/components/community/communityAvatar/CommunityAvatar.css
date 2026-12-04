@@ -10,4 +10,5 @@
     font-style: italic;
     font-weight: 700;
     line-height: 1;
+    color: var(--color-accent);
 }

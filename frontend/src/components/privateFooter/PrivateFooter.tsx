@@ -32,7 +32,7 @@ export default function PrivateFooter() {
 
   return (
     <>
-      <div className="public-footer">
+      <div className="private-footer">
         <div className="public-footer-link-header">
           <GamevaultLogo height={40} width={40} />
           <div className="public-footer-link-div">

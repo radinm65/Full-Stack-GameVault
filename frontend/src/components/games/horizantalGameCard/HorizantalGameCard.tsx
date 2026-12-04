@@ -1,4 +1,4 @@
-import "./ExploreGameCard.css";
+import "./HorizantalGameCard.css";
 
 import { IoFlame, IoStarOutline } from "react-icons/io5";
 import { LuClock2 } from "react-icons/lu";
@@ -6,7 +6,7 @@ import { LuClock2 } from "react-icons/lu";
 import GameLink from "../gameLink/GameLink";
 import IExploreGameCard from "../../../core/interfaces/props/games/IExploreGameCard.props";
 
-export default function ExploreGameCard({ game }: IExploreGameCard) {
+export default function HorizantalGameCard({ game }: IExploreGameCard) {
   return (
     <GameLink gameId={game.id} className={`explore-card ${game.trending ? "explore-card--trending" : ""}`}>
       <img src={game.cover} alt="" className="explore-card-cover" draggable={false} />
@@ -41,7 +41,7 @@ export default function ExploreGameCard({ game }: IExploreGameCard) {
         </p>
 
         <p className="explore-card-meta">
-          {game.year} • {game.setting} • {game.platform}
+          {game.year} • {game.setting}
         </p>
         <p className="explore-card-achievements">{game.achievements} Achievements</p>
       </div>

@@ -8,7 +8,7 @@ import { FaRegStar } from "react-icons/fa6";
 import { LuInfo } from "react-icons/lu";
 import { MdOutlinePrivacyTip } from "react-icons/md";
 
-import "./PublicNav.css";
+import "../Navbar.css";
 
 const navLinks: {
   label: string;

@@ -2,9 +2,11 @@
     width: 100%;
     display: flex;
     flex-direction: column;
+
     gap: 30px;
     margin-top: 30px;
-    padding: 20px 40px 20px 150px;
+    margin-bottom: 10px;
+    padding: 20px 50px;
 }
 
 .public-footer-link-header {

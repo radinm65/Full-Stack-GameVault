@@ -1,9 +1,9 @@
 import { IoGameControllerOutline } from "react-icons/io5";
 
-import GamesHeader from "../../../../components/games/gamesHeader/GamesHeader";
-import GamesSearchBar from "../../../../components/games/gamesSearchBar/GamesSearchBar";
+import GamesHeader from "../../../../components/games/pageHeader/PageHeader";
+import GamesSearchBar from "../../../../components/games/debounceSearchBar/DebounceSearchBar";
 import GamesEmpty from "../../../../components/games/gamesEmpty/GamesEmpty";
-import ExploreGameCard from "../../../../components/games/exploreGameCard/ExploreGameCard";
+import ExploreGameCard from "../../../../components/games/horizantalGameCard/HorizantalGameCard";
 import FilterChips from "../../../../components/filterChips/FilterChips";
 import FilterSelect from "../../../../components/filterSelect/FilterSelect";
 
@@ -64,6 +64,7 @@ export default function ExploreTab() {
   return (
     <>
       <GamesHeader
+        title="GAMES"
         tabHeader="Explore"
         subtitle="Follow your curiosity. Find your next favorite."
         statusIcon={IoGameControllerOutline}

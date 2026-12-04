@@ -21,10 +21,13 @@ import Community from "../pages/private pages/community/Community";
 import Collections from "../pages/private pages/collections/Collections";
 import Profile from "../pages/private pages/profile/Profile";
 
+// Error page
+import ErrorPage from "../pages/errors/ErrorPage";
+
 const router = createBrowserRouter([
   {
-    path: "/",
     element: <PublicLayout />,
+    errorElement: <ErrorPage />,
     children: [
       {
         index: true,
@@ -46,6 +49,7 @@ const router = createBrowserRouter([
   },
   {
     element: <PrivateLayout />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: "dashboard",
@@ -76,6 +80,7 @@ const router = createBrowserRouter([
   },
   {
     element: <AuthLayout />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: "login",

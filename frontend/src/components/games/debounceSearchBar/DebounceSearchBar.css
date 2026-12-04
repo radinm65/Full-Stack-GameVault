@@ -1,10 +1,10 @@
-.games-search-bar {
+.debounce-search-bar {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.games-search {
+.debounce-search {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -19,11 +19,11 @@
     transition: border-color 0.3s ease;
 }
 
-.games-search:focus-within {
+.debounce-search:focus-within {
     border-color: var(--color-accent);
 }
 
-.games-search input {
+.debounce-search input {
     flex: 1;
     min-width: 0;
     height: 100%;
@@ -34,12 +34,12 @@
     color: var(--color-text);
 }
 
-.games-search input::placeholder {
+.debounce-search input::placeholder {
     color: var(--color-text-muted);
 }
 
 @media (max-width: 768px) {
-    .games-search {
+    .debounce-search {
         height: 42px;
         padding: 0 16px;
     }

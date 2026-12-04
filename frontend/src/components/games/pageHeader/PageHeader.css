@@ -1,4 +1,4 @@
-.games-header {
+.page-header {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
@@ -6,41 +6,41 @@
     gap: 28px;
 }
 
-.games-header h2{
+.page-header h2{
     color: var(--color-text-muted);
 }
 
-.games-header-text {
+.page-header-text {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-.games-header-eyebrow {
+.page-header-eyebrow {
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.08em;
     color: var(--color-accent);
 }
 
-.games-header h1 {
+.page-header h1 {
     font-size: 44px;
     line-height: 1.1;
 }
 
-.games-header-subtitle {
+.page-header-subtitle {
     font-size: 16px;
     color: var(--color-text-muted);
 }
 
-.games-header-status {
+.page-header-status {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
 }
 
-.games-header-status p {
+.page-header-status p {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -49,7 +49,7 @@
     color: var(--color-text-muted);
 }
 
-.games-header-status p svg {
+.page-header-status p svg {
     flex-shrink: 0;
     color: var(--color-accent);
 }
@@ -77,22 +77,22 @@
     color: #ffffff;
 }
 
-.games-header-navigate{
+.page-header-navigate{
     display: flex;
     flex-direction: column;
     justify-content: end;
 }
 
 @media (max-width: 768px) {
-    .games-header {
+    .page-header {
         gap: 24px;
     }
 
-    .games-header h1 {
+    .page-header h1 {
         font-size: 36px;
     }
 
-    .games-header-subtitle {
+    .page-header-subtitle {
         font-size: 15px;
     }
 }

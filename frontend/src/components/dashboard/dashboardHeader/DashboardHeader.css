@@ -12,7 +12,7 @@
 
 .dashboard-header-eyebrow {
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.08em;
     color: var(--color-accent);
 }
@@ -20,6 +20,7 @@
 .dashboard-header h1 {
     font-size: 44px;
     line-height: 1.1;
+    
 }
 
 .dashboard-header-welcome {
@@ -58,11 +59,11 @@
 
 .dashboard-search:focus-within:after{
     content: "Press Enter";
-    color: var(--color-text-muted);
+    color: var(--color-text);
     border-radius: 15px;
     padding: 0 10px;
     font-size: 16px;
-    background-color: #1f293f;
+    background-color: var(--color-surface-secondry);
     position: relative;
 }
 

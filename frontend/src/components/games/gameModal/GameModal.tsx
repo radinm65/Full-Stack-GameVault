@@ -13,7 +13,7 @@ import {
 
 import AchievementBadge from "../achievementBadge/AchievementBadge";
 import GameReviews from "../gameReviews/GameReviews";
-import LibraryGameCard from "../libraryGameCard/LibraryGameCard";
+import LibraryGameCard from "../verticalGameCard/VerticalGameCard";
 import ProgressBar from "../../progressBar/ProgressBar";
 import StarRating from "../../starRating/StarRating";
 import IGameModal from "../../../core/interfaces/props/games/IGameModal.props";

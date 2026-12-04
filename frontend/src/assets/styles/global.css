@@ -52,4 +52,7 @@ h5,
 h6 {
   font-family: var(--font-heading);
   font-style: italic;
+  color: var(--color-text);
 }
+
+

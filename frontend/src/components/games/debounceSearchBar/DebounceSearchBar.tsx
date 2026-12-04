@@ -1,11 +1,11 @@
-import "./GamesSearchBar.css";
+import "./DebounceSearchBar.css";
 
 import { IoSearchOutline } from "react-icons/io5";
 
 import FilterSelect from "../../filterSelect/FilterSelect";
 import IGamesSearchBar from "../../../core/interfaces/props/games/IGamesSearchBar.props";
 
-export default function GamesSearchBar({
+export default function DebounceSearchBar({
   placeholder,
   query,
   onQueryChange,
@@ -15,8 +15,8 @@ export default function GamesSearchBar({
   action,
 }: IGamesSearchBar) {
   return (
-    <div className="games-search-bar">
-      <form className="games-search" role="search" onSubmit={(e) => e.preventDefault()}>
+    <div className="debounce-search-bar">
+      <form className="debounce-search" role="search" onSubmit={(e) => e.preventDefault()}>
         <IoSearchOutline size={20} aria-hidden="true" />
         <input
           type="search"

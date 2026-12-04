@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { IoClose } from "react-icons/io5";
 
-import LibraryGameCard from "../libraryGameCard/LibraryGameCard";
+import LibraryGameCard from "../verticalGameCard/VerticalGameCard";
 import IWishlistModal from "../../../core/interfaces/props/games/IWishlistModal.props";
 import useLoadData from "../../../hooks/useLoadData";
 import { getWishlistGames } from "../../../services/libraryService";

@@ -3,21 +3,22 @@ import "./Profile.css";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 
-import GamesHeader from "../../../components/games/gamesHeader/GamesHeader";
+import GamesHeader from "../../../components/games/pageHeader/PageHeader";
 import EditProfileDialog from "../../../components/profile/editProfileDialog/EditProfileDialog";
 import ProfileActivity from "../../../components/profile/profileActivity/ProfileActivity";
 import ProfileAchievementCard from "../../../components/profile/profileAchievementCard/ProfileAchievementCard";
-import ProfileFavoriteCard from "../../../components/profile/profileFavoriteCard/ProfileFavoriteCard";
 import ProfileFilters from "../../../components/profile/profileFilters/ProfileFilters";
 import ProfileHero from "../../../components/profile/profileHero/ProfileHero";
 import ProfileSection from "../../../components/profile/profileSection/ProfileSection";
 import ProfileThemeToggle from "../../../components/profile/profileThemeToggle/ProfileThemeToggle";
+import { dummyGames } from "../../../services/exploreService";
 
 import useLoadData from "../../../hooks/useLoadData";
 import useUrlFilters from "../../../hooks/useUrlFilters";
 import type { IProfileEdits } from "../../../core/interfaces/models/profile/IProfile";
 import type ProfileView from "../../../core/interfaces/models/profile/ProfileView";
 import { getProfile, updateProfile } from "../../../services/profileService";
+import ExploreGameCard from "../../../components/games/horizantalGameCard/HorizantalGameCard";
 
 // How long the "Profile updated" message stays on the screen
 const SAVED_MESSAGE_DURATION = 3000;
@@ -69,7 +70,7 @@ export default function Profile() {
   return (
     <div className="profile-page">
       <div className="profile-top">
-        <GamesHeader title="Profile" subtitle="Your games. Your milestones. Your story." />
+        <GamesHeader title="Profile" tabHeader="" subtitle="Your games. Your milestones. Your story." />
         <ProfileThemeToggle />
       </div>
 
@@ -98,8 +99,8 @@ export default function Profile() {
               actionLabel={data.profile.isOwn ? "Edit favorites" : undefined}
             >
               <div className="profile-grid">
-                {data.favorites.map((game) => (
-                  <ProfileFavoriteCard key={game.id} game={game} />
+                {dummyGames.map((game) => (
+                  <ExploreGameCard key={game.id} game={game} />
                 ))}
               </div>
             </ProfileSection>

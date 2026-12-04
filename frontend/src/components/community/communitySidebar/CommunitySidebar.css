@@ -59,6 +59,10 @@
     color: var(--color-text-muted);
 }
 
+.sidebar-card--friends p{
+    color: var(--color-text);
+}
+
 .sidebar-online-dot {
     flex-shrink: 0;
     width: 8px;

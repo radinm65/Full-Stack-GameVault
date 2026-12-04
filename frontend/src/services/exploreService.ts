@@ -8,7 +8,7 @@ import { matchesOption, matchesPlaytime, matchesRating, matchesText } from "./ga
 // ! Filtering, sorting and paging happen on the server, the page only sends the query string.
 // ! "trending" is computed by the server as well.
 
-const dummyGames: IExploreGame[] = [
+export const dummyGames: IExploreGame[] = [
   {
     id: 1,
     title: "Marvel's Spider-Man Remastered",
