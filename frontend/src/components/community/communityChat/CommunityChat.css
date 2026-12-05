@@ -30,7 +30,7 @@
 /* The friend: a pill that stays at the top of the message area */
 .chat-friend {
     position: sticky;
-    top: 12px;
+    top: 0;
     z-index: 1;
     display: flex;
     align-items: center;
@@ -44,19 +44,22 @@
     color: inherit;
     text-decoration: none;
     transition: border-color 0.25s ease, background-color 0.25s ease;
+    box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.2);
 }
 
 /* It is a link to their profile, so it reacts to the mouse */
 .chat-friend:hover,
 .chat-friend:focus-visible {
     border-color: var(--color-accent);
-    background-color: color-mix(in srgb, var(--color-surface) 80%, var(--color-text) 8%);
+    background-color: var(--color-bg);
     outline: none;
 }
 
 .chat-friend p:first-child {
     font-size: 15px;
     font-weight: 600;
+    color: var(--color-text);
+    
 }
 
 .chat-friend p:last-child {
@@ -86,10 +89,12 @@
     max-width: 78%;
     padding: 10px 14px;
     border-radius: 10px;
-    background-color: color-mix(in srgb, var(--color-surface) 88%, var(--color-text) 6%);
+    background-color: color-mix(in srgb, var(--color-surface) 88%, var(--color-text) 0%);
     font-size: 12px;
     line-height: 1.5;
     overflow-wrap: anywhere;
+    border: var(--border);
+    color: var(--color-text);
 }
 
 /* Your own messages are on the right, with a blue tint */
@@ -97,6 +102,7 @@
     align-self: flex-end;
     background-color: #1f2c4d;
     color: #ffffff;
+    border: none;
 }
 
 .chat-form {
@@ -142,7 +148,6 @@
 
 .chat-form button:hover,
 .chat-form button:focus-visible {
-    transform: scale(1.1);
     filter: brightness(1.2);
     outline: none;
 }

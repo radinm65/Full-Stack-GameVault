@@ -6,7 +6,7 @@
     padding: 18px 20px;
     border: var(--border);
     border-radius: 10px;
-    background-color: var(--color-surface);
+    background-color: var(--stat-card-bg);
     transition: 0.5s;
 }
 
@@ -17,11 +17,12 @@
 .stat-card-text h3 {
     font-size: 32px;
     line-height: 1.2;
+    color: white;
 }
 
 .stat-card-text p {
     font-size: 14px;
-    color: var(--color-text-muted);
+    color: var(--stat-card-muted-text);
 }
 
 .stat-card-icon {
@@ -32,9 +33,9 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 2px solid var(--color-accent);
+    border: 2px solid var(--stat-card-icon-color);
     background-color: color-mix(in srgb, var(--color-accent) 15%, transparent);
-    color: var(--color-accent);
+    color: var(--stat-card-icon-color);
 }
 
 @media (max-width: 768px) {

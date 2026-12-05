@@ -3,7 +3,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1.5px solid var(--color-accent);
+    border: 2px solid var(--color-accent);
     border-radius: 50%;
     background-color: color-mix(in srgb, var(--color-bg) 65%, transparent);
     font-family: var(--font-heading);

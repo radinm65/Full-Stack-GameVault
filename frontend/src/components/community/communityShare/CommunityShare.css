@@ -6,6 +6,12 @@
     border-top: var(--border);
 }
 
+.community-share-content {
+    p{
+        color: var(--color-text);
+    }
+}
+
 .community-share-title {
     font-family: var(--font-heading);
     font-style: italic;

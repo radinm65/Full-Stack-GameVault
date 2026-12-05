@@ -14,7 +14,7 @@ export default function AchievementsPanel({ goals }: IAchievementsPanel) {
         <h2>YOUR ACHIEVEMENTS</h2>
         {/* TODO: point to the Game Details achievements section of the featured game */}
         <Link to="/games" className="goals-panel-link">
-          Manage <FiArrowUpRight />
+          Manage <FiArrowUpRight strokeWidth={3}/>
         </Link>
       </div>
 

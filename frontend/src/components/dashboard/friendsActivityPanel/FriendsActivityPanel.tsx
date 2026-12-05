@@ -17,7 +17,7 @@ export default function FriendsActivityPanel({
       <div className="friends-panel-header">
         <h2>FRIENDS' RECENT ACTIVITIES</h2>
         <Link to="/community" className="friends-panel-link">
-          Community <FiArrowUpRight />
+          Community <FiArrowUpRight strokeWidth={3}/>
         </Link>
       </div>
 

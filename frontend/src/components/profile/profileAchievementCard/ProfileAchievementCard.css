@@ -14,7 +14,7 @@
     align-items: center;
     width: 48px;
     height: 48px;
-    border: 1.5px solid var(--color-accent);
+    border: 2px solid var(--color-accent);
     border-radius: 50%;
     background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg));
     color: var(--color-accent);
@@ -28,6 +28,7 @@
 
 .profile-achievement-game {
     font-size: 14px;
+    color: var(--color-text);
 }
 
 .profile-achievement-detail {

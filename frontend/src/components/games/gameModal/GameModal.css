@@ -21,9 +21,13 @@
     border-radius: 10px;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 22px rgba(229, 57, 69, 0.2);
     background-color: #0a0708;
-    color: var(--color-text);
+    color: white;
     overflow: hidden;
     animation: game-modal-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    h1,h2,h3,h4,h5,h6{
+        color: white;
+    }
 }
 
 /* Red scrollbar thumb on a transparent track, so the background image shows through.
@@ -104,7 +108,7 @@ body:has(.game-modal) {
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 50%;
     background-color: rgba(0, 0, 0, 0.55);
-    color: var(--color-text);
+    color: white;
     cursor: pointer;
     transition: border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
 }

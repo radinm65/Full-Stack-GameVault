@@ -11,20 +11,24 @@
     --nav-border: 1px solid #ffffff;
     --navbar-text-weight: 500 ;
     --navbar-shadow: rgba(255, 255, 255, 0.30);
-    --navbar-bg: rgba(0, 0, 0, 0.4);
+    --stat-card-bg: #111622;
+    --stat-card-muted-text: #a0a5b1;
+    --stat-card-icon-color: #e53945;
 }
 
 [data-theme="light"] {
-    --color-bg: #F6F4F5;
+    --color-bg: #f2f2f2;
     --color-surface: #FFFFFF;
     --color-surface-secondry: #e5394449;
     --color-text: #1D1A1D;
     --color-text-muted: #706A72;
     --color-accent: #E53945;
     --color-accent-hover: #C92F3B;
-    --border: 2px solid rgba(229, 57, 69, 0.5);
-    --nav-border: 2px solid rgba(229, 57, 68, 0.415);
+    --border: 2px solid #E53945;
+    --nav-border: 2px solid #E53945;
     --navbar-text-weight: 600 ;
-    --navbar-shadow: rgba(195, 35, 48, 0.3);
-    --navbar-bg: rgba(255, 255, 255, 0.49);
+    --navbar-shadow: rgba(195, 35, 48, 0.2);
+    --stat-card-bg: rgb(213, 0, 0);
+    --stat-card-muted-text: rgb(212, 212, 212);
+    --stat-card-icon-color: white;
 }

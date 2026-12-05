@@ -10,6 +10,7 @@ function AppContent() {
   const theme = useSelector((state: RootState) => state.theme.theme);
 
   useEffect(() => {
+    
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
