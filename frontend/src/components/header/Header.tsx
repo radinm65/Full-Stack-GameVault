@@ -3,8 +3,28 @@ import "./Header.css";
 import { Link } from "react-router";
 
 import { IoNotificationsOutline } from "react-icons/io5";
+import { IoPersonCircleOutline } from "react-icons/io5";
+import { FiLogOut } from "react-icons/fi";
 
 import GamevaultLogo from "../../assets/logo/GamevaultLogo";
+import ProfileThemeToggle from "../profile/profileThemeToggle/ProfileThemeToggle";
+import { useState } from "react";
+
+const formatTimestamp = (date: Date | string | number) => {
+  const value = new Date(date);
+
+  return {
+    day: new Intl.DateTimeFormat("en-US", {
+      weekday: "short",
+    }).format(value),
+
+    time: new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(value),
+  };
+};
 
 // ! DUMMY DATA: replace with the signed-in user from GET /api/auth/me
 const dummyUser = {
@@ -13,27 +33,112 @@ const dummyUser = {
   hasUnreadNotifications: true,
 };
 
+const dummyNotifications = [
+  {
+    id: 1,
+    message: "Lorem ipsum Lorem ipsum Lorem ipsum",
+    createdAt: new Date(),
+  },
+  {
+    id: 2,
+    message: "Your profile has been updated.",
+    createdAt: new Date(),
+  },
+  {
+    id: 3,
+    message: "A new game has been added to your wishlist.",
+    createdAt: new Date(),
+  },
+  {
+    id: 4,
+    message: "You have received a new message. ",
+    createdAt: new Date(),
+  },
+];
+
 export default function Header() {
+  const [openHeaderOptions, setOpenHeaderOptions] = useState(false);
+  const [openNotifications, setOpenNotifications] = useState(false);
+  const openOptions = openHeaderOptions ? "block" : "none";
+  const notifications = openNotifications ? "block" : "none";
+
   return (
     <header className="private-header">
-      <Link to="/dashboard" className="private-header-logo" aria-label="Game Vault dashboard">
+      <Link
+        to="/dashboard"
+        className="private-header-logo"
+        aria-label="Game Vault dashboard"
+      >
         <GamevaultLogo height={72} width={72} />
       </Link>
 
       <div className="private-header-actions">
         {/* TODO: link to /notifications and drive the unread dot from real notifications */}
-        <Link to="/notifications" className="private-header-bell" aria-label="Notifications">
+        <div
+          className="private-header-bell"
+          aria-label="Notifications"
+          onClick={() => setOpenNotifications(openNotifications ? false : true)}
+        >
           <IoNotificationsOutline size={26} />
           {dummyUser.hasUnreadNotifications && (
             <span className="private-header-unread" />
           )}
-        </Link>
+        </div>
+
+        <div className="notifications-popup" style={{ display: notifications }}>
+          <ul>
+            {dummyNotifications.map((notification) => {
+              const timestamp = formatTimestamp(notification.createdAt);
+
+              return (
+                <li key={notification.id}>
+                  <span className="notification-icon">
+                    <IoNotificationsOutline
+                      size={28}
+                      color="var(--color-accent)"
+                    />
+                  </span>
+
+                  <p>{notification.message}</p>
+
+                  <div className="notification-timestamp">
+                    <span>{timestamp.day}</span>
+                    <span>{timestamp.time}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
         {/* TODO: turn into the avatar menu (Settings, Theme, Log out) */}
-        <Link to="/profile" className="private-header-user">
+        <div
+          className="private-header-user"
+          onClick={() => setOpenHeaderOptions(openHeaderOptions ? false : true)}
+        >
           <span className="private-header-avatar">{dummyUser.initial}</span>
           <span className="private-header-name">{dummyUser.displayName}</span>
-        </Link>
+        </div>
+        <div
+          className="header-profile-options"
+          style={{ display: openOptions }}
+        >
+          <ul>
+            <li>
+              <Link to={"/profile"} className="li-link">
+                Profile <IoPersonCircleOutline size={24} />
+              </Link>
+            </li>
+
+            <li>
+              Theme
+              <ProfileThemeToggle size="24px" />
+            </li>
+            <li>
+              Logout <FiLogOut size={20} />
+            </li>
+          </ul>
+        </div>
       </div>
     </header>
   );

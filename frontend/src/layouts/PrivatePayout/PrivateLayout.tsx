@@ -5,9 +5,17 @@ import { Outlet, useLocation } from "react-router";
 import PrivateNav from "../../components/navbar/private navbar/PrivateNav";
 import Header from "../../components/header/Header";
 import PrivateFooter from "../../components/privateFooter/PrivateFooter";
+import { RootState } from "../../store/store";
+import { useSelector } from "react-redux";
+import { useEffect } from "react";
 
 export default function PrivateLayout() {
   const { pathname } = useLocation();
+  const theme = useSelector((state: RootState) => state.theme.theme);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
 
   return (
     <>

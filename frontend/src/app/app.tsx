@@ -1,27 +1,13 @@
-
 import { RouterProvider } from "react-router";
-import { Provider, useSelector } from "react-redux";
-import { useEffect } from "react";
+import { Provider } from "react-redux";
 
 import router from "../routes/routes";
-import { RootState, store } from "../store/store";
-
-function AppContent() {
-  const theme = useSelector((state: RootState) => state.theme.theme);
-
-  useEffect(() => {
-    
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  return <RouterProvider router={router} />;
-}
+import { store } from "../store/store";
 
 function App() {
   return (
     <Provider store={store}>
-      <AppContent />
+      <RouterProvider router={router} />
     </Provider>
   );
 }

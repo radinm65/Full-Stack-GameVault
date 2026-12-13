@@ -29,6 +29,10 @@ export default function AuthLayout() {
     return () => clearTimeout(timer);
   }, [sliding, swaps]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }, []);
+
   return (
     <div
       className={`auth-layout auth-layout--${variant} ${swaps > 0 ? "auth-layout--swapped" : ""} ${sliding ? "auth-layout--sliding" : ""}`}

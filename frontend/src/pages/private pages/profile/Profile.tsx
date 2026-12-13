@@ -71,7 +71,7 @@ export default function Profile() {
     <div className="profile-page">
       <div className="profile-top">
         <GamesHeader title="Profile" tabHeader="" subtitle="Your games. Your milestones. Your story." />
-        <ProfileThemeToggle />
+        <ProfileThemeToggle size={"38px"}/>
       </div>
 
       {data !== null && profile !== null && (
