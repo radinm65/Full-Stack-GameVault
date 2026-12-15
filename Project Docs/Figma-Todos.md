@@ -2,11 +2,12 @@
 
 > **Document:** `Figma-Todos.md`
 > **Purpose:** Define the public pages, the five primary navigation items of the web app, the pages and sections inside each, the global UI requirements (palette, buttons, shared components, modals), and every frame and state that must be designed in Figma. Use it as the checklist for the design phase.
-> **Source of decisions:** [Game-Vault-Consolidated-Decisions.md](./Game-Vault-Consolidated-Decisions.md) (2026-10-13), updated with later navigation decisions.
+> **Updated:** 2026-12-13
+> **Source of decisions:** [PRD](./Game-Vault-PRD.md) for product scope, [Architecture](./project-architecture.md) for technical decisions, and [Features](./project-features.md) for behavior.
 
 **Related docs:** [PRD](./Game-Vault-PRD.md) · [Features](./project-features.md) · [Architecture](./project-architecture.md)
 
-> 📌 If any document disagrees with this file or the PRD, these two win.
+> 📌 This file owns visual/design requirements only. PRD owns scope and roadmap; Architecture owns technical decisions; Features owns feature behavior.
 
 ---
 
@@ -112,7 +113,7 @@ Messages (`/messages`), Notifications (`/notifications`), and Settings (`/settin
 
 **Purpose:** One primary destination for the catalogue and the user's library. The page has **two tabs — Explore first, then Library** — and a **Wishlist button** that opens a modal.
 
-> 🎮 The catalogue is curated by the project owner, so there is **no "add a game" action or form for users** anywhere in the design. Game artwork comes from the project's own static assets (WebP/AVIF), so design the image-fallback state for a missing file.
+> 🎮 The catalogue is curated by the project owner, so there is **no "add a game" action or form for users** anywhere in the design. Game artwork is curated by the project owner and delivered from Cloudflare R2 (WebP/AVIF where appropriate), so design loading and image-fallback states for unavailable remote images.
 
 ### 3.1 Explore tab — `/games`
 
@@ -176,7 +177,7 @@ The signed-in user's personal library, the second tab. Guests see a sign-in prom
 2. **Completion Achievements** — game-specific goals (e.g. finish the main story); never unlocked by playtime alone.
 3. **Optional Milestones** — e.g. 100% completion; only where trackable or confirmable.
 
-**Session behavior to design:** **Start Game** begins a session → the action becomes **Exit Game** while the timer runs → achievements may unlock mid-session and show an **immediate toast** (Sonner or equivalent) → Exit Game ends the session and saves it.
+**Session behavior to design:** **Start Game** begins a session → the action becomes **Exit Game** while the timer runs → achievements may unlock mid-session and show an **immediate Sileo toast** → Exit Game ends the session and saves it.
 
 **Design these views:** guest · signed-in user who has not added the game · signed-in user who has added it · active session · no reviews yet · loading / partial metadata / image fallback.
 

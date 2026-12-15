@@ -218,4 +218,9 @@
     .private-header-name {
         display: none;
     }
+
+    .notifications-popup{
+        right: 50px;
+        width: 300px;
+    }
 }

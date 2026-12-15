@@ -2,7 +2,8 @@
 
 > **Document:** `Game-Vault-PRD.md`
 > **Purpose:** Define the product, its scope, the route map, and the phase-by-phase implementation roadmap. This is the "what and when"; page and design details live in Figma-Todos, feature behavior in Features, and technical rules in Architecture.
-> **Version:** 3.0 · **Status:** Planned · **Decisions source:** [Consolidated Decisions](./Game-Vault-Consolidated-Decisions.md) (2026-10-13)
+> **Version:** 3.1 · **Updated:** 2026-12-13 · **Status:** In progress
+> **Decision ownership:** This PRD defines product scope and roadmap. Technical implementation decisions live in [Architecture](./project-architecture.md); feature behavior in [Features](./project-features.md); visual specifications in [Figma Todos](./Figma-Todos.md).
 
 **Related docs:** [Figma Todos](./Figma-Todos.md) · [Features](./project-features.md) · [Architecture](./project-architecture.md)
 
@@ -35,7 +36,7 @@ Game Vault is a modern **game-discovery, personal-library, and social platform**
 - Implement authentication, authorization, validation, and secure sessions.
 - Use relational and non-relational databases only where each fits, with client-side state and server-state caching.
 - Build community features and real-time messaging.
-- Deploy the frontend and backend independently.
+- Deploy the frontend and backend as parts of the same GameVault project, on the same ArvanCloud VPS and within the same project directory. They may run in separate Docker containers.
 
 ### 1.3 User types
 
@@ -51,7 +52,7 @@ Game Vault is a modern **game-discovery, personal-library, and social platform**
 
 | Layer | Technologies |
 |---|---|
-| **Frontend** | React · TypeScript · Vite · React Router · Redux Toolkit · RTK Query · Axios · React Hook Form · Yup · CSS Modules · Sonner *(toasts)* · socket.io-client *(advanced)* · IndexedDB + service workers *(later, offline)* |
+| **Frontend** | React · TypeScript · Vite · React Router · Redux Toolkit · RTK Query · Axios · React Hook Form · Yup · CSS Modules · Sileo *(all user-facing toast notifications)* · socket.io-client *(advanced)* · IndexedDB + service workers *(later, offline)* |
 | **Backend** | Node.js · Express · TypeScript · REST API · cookie-based auth · server-side validation · centralized error handling · authorization middleware · **Socket.IO** *(one authenticated connection for chat, presence, and real-time notifications)* |
 | **Data** | **PostgreSQL on Neon** (primary, serverless-hosted) · **MongoDB** and **Redis** (both planned for the advanced/later phase; exact responsibilities not decided yet) |
 | **External** | Image storage provider for user uploads *(if uploads exist)* · hosting for frontend, backend, and databases. **No external game-data provider** — the catalog is Game Vault's own |
@@ -98,13 +99,14 @@ The **public website** has four pages: **Home · Features · About · Terms**. A
 | **Dashboard vs Games vs Library** | **Dashboard** = the user's personal overview: featured banner, a few high-level metrics, **Currently Playing**, **Saved**, **Wishlist preview**, **recent achievements**, followed users' activity. **Games** = one destination with two tabs: **Explore** (public catalogue) and **Library** (signed in; **Playing**, **Saved**, **Completed**). **Saved** = games already in the library that haven't been started; **Wishlist** = games the user wants to acquire — never duplicate one under the other |
 | **Wishlist** | Lives on the **Games page**, not as a page or primary item. A **Wishlist button** on the Games page opens a **modal** listing the wishlisted games (count, open Game Details, remove, move into the Library). Games are added to the Wishlist from game cards and Game Details |
 | **Explore** | Compact cards show title, release year, genre, rating, and **one fixed estimated-playtime value** (integer hours). Filters: title (debounced), genre chips, release-year range, developer, platform, rating range, estimated-playtime range — **no generic "More Filters"**. Sorting: **Name, Rating, Estimated Playtime**, each ascending/descending. Result count, active filter chips, clear-all, infinite scroll; mobile filters in a drawer/modal. Estimated playtime is descriptive and never an achievement rule |
-| **Game sessions and achievements** | Playtime comes from tracked sessions, not typed hours. **Start Game** starts a session and becomes **Exit Game**; the frontend runs the timer, the **backend validates and persists** unlocks, and achievements can unlock mid-session with an immediate toast (Sonner). Categories: **Playtime** (per game, 1/5/10/25/50/100 h), **Completion** (never from playtime alone), **Optional Milestones**. One unlock per user/game/achievement. Achievements live on Game Details, not a separate page |
+| **Game sessions and achievements** | Playtime comes from tracked sessions, not typed hours. **Start Game** starts a session and becomes **Exit Game**; the frontend runs the timer, the **backend validates and persists** unlocks, and achievements can unlock mid-session with an immediate Sileo toast. Categories: **Playtime** (per game, 1/5/10/25/50/100 h), **Completion** (never from playtime alone), **Optional Milestones**. One unlock per user/game/achievement. Achievements live on Game Details, not a separate page |
 | **Collections** | A primary destination: curated groups of games. Public collections viewable by others; private only by the owner. Collections are separate from Library status |
 | **Profile** | A primary destination. The Profile nav item opens your own profile at `/users/:username` (the same layout other users' profiles use); owner-only actions (Edit Profile modal, settings access) appear on the own profile. Tabs: Overview, Library (publicly shown games only), Reviews, Collections, Activity |
 | **Settings** | Three sections only: Profile & Account, Privacy, Appearance/theme |
 | **Database** | PostgreSQL hosted on **Neon**. MongoDB and Redis are planned for the advanced/later phase; their exact responsibilities are decided then |
+| **Deployment** | One ArvanCloud VPS for multiple projects. GameVault frontend and backend stay in one project folder and run on the same server; Docker manages app containers and Nginx acts as reverse proxy. Neon and Cloudflare R2 remain external managed services |
 | **Game catalog** | Game records are curated and added to Game Vault's own database by the project owner. The app does not fetch its catalog from external game-data providers; the custom Game Vault API serves games from the project's database. Regular users cannot create or add game records |
-| **Game images** | Stored in the frontend project's `public` directory (e.g. `/images/games/cyberpunk-2077.webp`). The database stores each image's **relative public path** — not image files and not Google Drive links. The API returns the path with the game data and the frontend uses it as the image source. Prefer optimized formats (WebP or AVIF) and consistent naming |
+| **Images** | All content images (game covers/screenshots and user uploads such as avatars, profile/collection covers, and review images if implemented) are stored in Cloudflare R2. PostgreSQL stores the image URL or object key, never the binary image. The frontend project contains only UI assets such as logos, icons, decorative backgrounds, and other static interface artwork |
 | **Sessions** | Cookie-based sessions with a **3-day** lifetime. The session ID is stored in a cookie; session details and validation live on the server. Final cookie settings are set during authentication implementation (production: `HttpOnly`, `Secure`, appropriate `SameSite`) |
 | **Community** | An **open-world activity and discovery feed**, publicly viewable. A **username search bar** finds players (not games). Feed filters: **All** (default; reviews + achievement-unlock announcements), **Following**, **Reviews**, **Achievement Unlocks**. Game start/exit/completion events only if the final feed design supports them. Infinite scroll with loading-more, end-of-feed, and retry states. Private library activity is never exposed unless its owner made it public. *To confirm before implementation:* whether audience (All/Following) and activity type (All/Reviews/Achievements) are independent dimensions or four mutually exclusive tabs |
 | **Messaging, presence, and real-time** | Direct player-to-player chat only (no servers or group chat). **One authenticated Socket.IO connection** serves chat, online/offline presence, and real-time notifications — no separate presence connection. The server derives presence from authenticated sockets; multi-tab/device safe (a user stays online while any socket remains). An in-memory presence registry is enough for a single server; Redis adapter later if multi-instance |
@@ -121,7 +123,7 @@ Splitting scope keeps advanced features from blocking the core application.
 | 🟢 **MVP** | Public website (Home + sibling pages) · register/login/logout · 3-day cookie sessions and protected routes · Dashboard · Explore (search, filters, sorting, infinite scroll) and Game Details · Library and Wishlist modal · Collections · Profile and settings · REST API + relational DB · theme persistence · loading/error/empty states |
 | 🟡 **Second** | Community open-world feed (username search, All/Following/Reviews/Achievement Unlocks) · follows, followers/following lists · Notifications page · reviews |
 | 🔴 **Advanced** | Game sessions (Start/Exit Game), achievements, and unlock toasts · real-time messaging, online presence, and real-time notifications over one Socket.IO connection · PWA and offline sync · advanced caching and performance · MongoDB and Redis *(planned; exact roles decided in that phase)* |
-| ⚪ **Optional / later** | OAuth login · Favorites · Docker and CI/CD *(post-project learning)* |
+| ⚪ **Optional / later** | OAuth login · Favorites · advanced multi-server scaling and CI/CD improvements |
 
 ---
 
@@ -182,10 +184,10 @@ Build each feature as a **small vertical slice** (design → API contract → ba
   5. Notifications are read on the Notifications page (header bell shows the unread indicator).
 
   Add social flows when their phase begins.
-- [ ] Document architecture decisions: frontend/backend responsibilities, database ownership and relationships, authentication strategy, API naming, error format, validation rules, environment variables, image storage, deployment plan. Database: PostgreSQL on **Neon** (connection strings via environment variables; see [Architecture → Data stores](./project-architecture.md#-2-data-stores)). Decisions confirmed so far: curated own-database game catalog, game images as public-path references, 3-day cookie sessions, open-world Community feed, session-based achievements, one shared Socket.IO connection, MongoDB/Redis deferred to the advanced phase (see [Product decisions](#product-decisions)). API endpoints, database schemas, and MongoDB/Redis details are designed in their own phases.
-- [ ] Create a backlog (Markdown or GitHub Projects). Each task: objective, dependencies, checklist, acceptance criteria, testing requirements.
+- [x] Document architecture decisions: frontend/backend responsibilities, database ownership, authentication strategy, REST API conventions, standard error format, validation, environment variables, image storage, and high-level deployment plan. See [Architecture](./project-architecture.md). Detailed API contracts, schemas, and advanced MongoDB/Redis responsibilities remain in their relevant phases.
+- [ ] Create the project backlog in a visual project-management board (Trello is the current recommendation; final tool to be confirmed). Each task must include: objective, dependencies, checklist, acceptance criteria, and testing requirements.
 
-**Done when:** MVP scope, route map, stack, and high-level architecture are documented.
+**Done when:** MVP scope, route map, stack, main user flows, and high-level architecture are documented, and the project backlog is created in the selected management tool.
 
 ---
 
@@ -260,7 +262,7 @@ Build each feature as a **small vertical slice** (design → API contract → ba
 > **Goal:** Build the core gaming functionality before the social features.
 
 - [ ] **Data source:** the project's own database — records are curated by the project owner, with no external game-data provider; the custom API serves them and regular users cannot add games. Decide how the owner adds and maintains records (e.g. seed data or an admin-only path) and document the supported fields and search/filter behavior.
-- [ ] **Game model:** ID, title, description, cover image path, release date/year, genres, platforms, developer, publisher, **rating (with a consistent, identified source)**, and **one integer estimated-playtime value in hours** (main-story estimate; descriptive only). Images live in the frontend `public` directory (e.g. `/images/games/<slug>.webp`); the database stores only the relative path and the API returns it with the game data. The schema is finalized in this phase.
+- [ ] **Game model:** ID, title, description, cover image URL or R2 object key, release date/year, genres, platforms, developer, publisher, **rating (with a consistent, identified source)**, and **one integer estimated-playtime value in hours** (main-story estimate; descriptive only). Game covers and screenshots are stored in Cloudflare R2. The database stores an image URL or object key; `public` is reserved for static UI assets such as icons, logos, and decorative backgrounds. The schema is finalized in this phase.
 - [ ] **Library entry:** user ID, game ID, play status (**Saved**, **Playing**, **Completed**), date added. **Tracked playtime is derived from sessions (Phase 12)** — users never type played hours. **Wishlist entry:** user + game. Enforce uniqueness; decide how a game moves between statuses and how duplicates are prevented.
 - [ ] **Explore:** game title search (debounced, clearable), genre chips, release-year range popover, developer dropdown, platform multi-select, rating range popover, estimated-playtime range popover (Apply/Reset on popovers). **No generic "More Filters".** Sorting: **Name, Rating, Estimated Playtime**, each ascending/descending. Result count, active filter chips, clear-all. **Infinite scroll** on controlled pagination/cursor requests; reset loaded results when query, filters, or sort change; search/filters/sort combine rather than overwrite. Mobile filter drawer, skeletons, empty (clear-filters action)/error states. Expose only filters backed by the API. Use mock data only until the API contract is ready.
 - [ ] **Game Details:** hero artwork, cover and metadata, description, genres/platforms, Library/Wishlist/Collection actions, related games, meaningful loading/error states. Achievements, Start/Exit Game, and reviews sections arrive in their own phases.
@@ -372,7 +374,7 @@ Build each feature as a **small vertical slice** (design → API contract → ba
 - [ ] **Sessions:** **Start Game** begins a session (the action becomes **Exit Game** while the timer runs); Exit Game ends it and saves the final data. Playtime is derived from sessions — users never type hours. The frontend runs the active timer and triggers threshold checks; the **backend validates and persists**.
 - [ ] **Achievement data:** achievements belong to games and are maintained internally. Fields: achievement ID, game ID, category, name, description, icon, unlock condition/source, user unlock state. Categories: **Playtime** (reusable per-game milestones — 1, 5, 10, 25, 50, 100 h — calculated from that game's sessions only), **Completion** (game-specific goals; need a separate completion signal or confirmation, never playtime alone), **Optional Milestones** (e.g. 100% completion; only where trackable or confirmable).
 - [ ] **Unlock logic:** check conditions **during** the session at meaningful events and thresholds (not continuously for every achievement), unlock immediately, and **prevent duplicate unlocks** (one per user/game/achievement). The fixed estimated-playtime value on Explore is separate and never used to infer completion.
-- [ ] **Toast:** show an immediate Sonner (or equivalent) toast when an achievement unlocks mid-session.
+- [ ] **Toast:** show an immediate Sileo toast when an achievement unlocks mid-session.
 - [ ] **API:** per-game achievements, per-user achievements, and session start/exit endpoints with server-side validation.
 - [ ] **Components:** locked, unlocked, progress indicator, summary, empty/loading states.
 - [ ] **Integrate:** full list in Game Details (no separate Achievements page), recent achievements in Dashboard, achievement-unlock announcements in the Community feed, selected achievements in Profile. **No new primary navigation item.**
@@ -416,7 +418,9 @@ Build each feature as a **small vertical slice** (design → API contract → ba
 
 > **Goal:** Publish a stable application and make it easy to evaluate.
 
-- [ ] **Production config:** separate dev/prod environments; frontend and backend env variables, DB connection strings, CORS origins, cookie settings, credentials for any external services, error logging. Game images ship with the frontend build (`public` directory). **Never commit secrets.**
+- [ ] **Production config:** separate dev/prod environments; frontend and backend env variables, DB connection strings, CORS origins, cookie settings, credentials for any external services, error logging. Content images are served from Cloudflare R2; only static UI assets ship with the frontend build. Frontend and backend are deployed on the same ArvanCloud VPS, in the same project folder, using Docker; Nginx routes incoming traffic. **Never commit secrets.**
+- [ ] **Server / reverse proxy:** provision the ArvanCloud VPS; configure Docker and Docker Compose for the GameVault frontend and backend within the same project; configure Nginx as the reverse proxy, domain routing, and HTTPS. Keep this setup suitable for hosting other projects on the same VPS.
+- [ ] **Image storage:** configure Cloudflare R2 credentials and bucket access; verify game artwork and user-upload flows.
 - [ ] **Backend + database:** provision the Neon project (separate dev and production branches/databases), apply migrations against the direct connection, point the API at the pooled connection, deploy the Express API, configure CORS and cookies, test health checks and DB connectivity, verify key endpoints.
 - [ ] **Frontend:** set the production API URL, build, deploy, verify client-side routing and refresh behavior, test login/logout against production, test all major workflows.
 - [ ] **README:** overview, features, stack, architecture, installation, env example, API documentation link or summary, screenshots, live demo link, known limitations.

@@ -1,11 +1,12 @@
 # 🏗️ GameVault — Architecture & Technology
 
 > **Document:** `project-architecture.md`
-> **Purpose:** The "how" — why each technology exists, where it is used, how data, auth, and the API are organized, and the engineering rules the project follows.
+> **Version:** 2.1 · **Updated:** 2026-12-13
+> **Purpose:** The "how" — why each technology exists, where it is used, how data, auth, API, storage, and deployment are organized, and the engineering rules the project follows.
 
 **Related docs:** [PRD](./Game-Vault-PRD.md) · [Figma Todos](./Figma-Todos.md) · [Features](./project-features.md)
 
-> 📌 If this document disagrees with the PRD or `Figma-Todos.md`, those two win.
+> 📌 Source of truth: PRD owns product scope and roadmap; this document owns technical decisions; Features owns feature behavior; Figma Todos owns visual/design requirements. If a conflict appears, update the responsible source document rather than keeping contradictory copies.
 
 ---
 
@@ -20,7 +21,9 @@
 7. [Error handling](#-7-error-handling)
 8. [Security](#-8-security)
 9. [Frontend structure and rules](#-9-frontend-structure-and-rules)
-10. [Scope and philosophy](#-10-scope-and-philosophy)
+10. [Environment variables](#-10-environment-variables)
+11. [Deployment architecture](#-11-deployment-architecture)
+12. [Scope and philosophy](#-12-scope-and-philosophy)
 
 ---
 
@@ -41,7 +44,7 @@
 | **Yup** | Frontend validation schemas | The backend must still validate independently |
 | **CSS Modules** | Primary styling: component-scoped styles, full design control, clean JSX | Tailwind intentionally **not** used; one `.module.css` per component |
 | **React.lazy + Suspense** | Route-level code splitting | |
-| **Sonner** *(or equivalent)* | Toast notifications, including the achievement-unlock toast during an active game session | |
+| **Sileo** | The single toast/notification UI system for all user-facing success, error, warning, info, and achievement messages. Do not add Sonner alongside it. |
 | **socket.io-client** | One shared, authenticated realtime connection for chat, presence, and notifications | Wrapped in a shared service exposed through React Context or a custom hook; advanced release |
 | **IntersectionObserver** | Infinite scrolling (Explore and Community feed) | Avoids polling scroll position; backed by pagination/cursor requests |
 | **Debounce** | Explore title search and Community username search | One request after typing pauses, not one per keystroke |
@@ -78,6 +81,7 @@
 | 🍃 **MongoDB** | Secondary DB — **planned for the advanced/later phase**; exact responsibilities not decided yet. Not a mandatory dependency for the first implementation | Candidates: Reviews, Activity feed |
 | ⚡ **Redis** | Support layer, never primary — **planned for the advanced/later phase**; exact responsibilities not decided yet. Not mandatory initially | Caching, rate limiting, temporary data, session data if needed, Socket.IO adapter for multi-instance presence |
 | 🌐 **IndexedDB** | Browser-side storage | Offline data, cached structured data, offline review drafts, pending sync actions |
+| 🖼️ **Cloudflare R2** | Object storage for content images | Game covers/screenshots and user-uploaded images; PostgreSQL stores only URL/object key metadata |
 
 ```
 User
@@ -99,15 +103,17 @@ User
 
 - **Ownership:** game records are curated and added to the project's own PostgreSQL database by the project owner. The app does **not** fetch its catalog from external game-data providers, and regular users cannot create or add game records.
 - **Serving:** the custom Game Vault API serves game records from this database.
-- **Images:** game images live in the frontend project's `public` directory (e.g. `public/images/games/`). The database stores each image's **relative public path** — never the image file itself and never a Google Drive link. The API returns the path with the game data, and the frontend uses it as the image source.
-- **Format and naming:** prefer optimized formats (WebP or AVIF) and keep file naming consistent. Lazy-load images where appropriate.
+- **Content images:** all game covers, screenshots, and user-uploaded images (avatars, profile covers, collection covers, and review images if implemented) are stored in **Cloudflare R2**. This keeps image volume independent of the application repository and VPS disk.
+- **Database reference:** PostgreSQL stores the R2 object key and/or public delivery URL, never the binary image. The API returns the appropriate image reference for the client.
+- **Static UI assets:** the frontend `public` directory is reserved for app-owned assets such as logos, icons, decorative backgrounds, and other small interface artwork. It is not the storage location for the game catalogue or user content.
+- **Image handling:** prefer WebP or AVIF where appropriate, use consistent object-key naming, validate uploads on the backend, and lazy-load images where appropriate.
 - **Catalogue fields that drive Explore:** title, release year, genres, developer, platforms, rating (one consistent, identified source), and a single integer **estimated playtime in hours**. Only filters and sorts backed by these fields are exposed. The estimated playtime is descriptive and is never used as an achievement threshold or completion signal.
 
 ```json
-{ "title": "Cyberpunk 2077", "coverImage": "/images/games/cyberpunk-2077.webp" }
+{ "title": "Cyberpunk 2077", "coverImage": "https://images.example.com/games/cyberpunk-2077.webp" }
 ```
 
-> The snippet shows the path convention only — it is not a finalized schema. User uploads (avatars, covers) are a separate concern: see [Features → Image upload](./project-features.md#7-image-upload).
+> The snippet illustrates an image URL only; the final schema and whether to store a URL, object key, or both are finalized with the game data model. User uploads use the same R2 storage service: see [Features → Image upload](./project-features.md#7-image-upload).
 
 ---
 
@@ -148,7 +154,7 @@ Backend authorization must **verify ownership**. A user can only edit/delete **t
 
 ## 🔌 6. API architecture
 
-Resource-oriented REST using `GET` · `POST` · `PATCH` · `DELETE`. Define request/response contracts **before** connecting the UI.
+Resource-oriented REST using `GET` · `POST` · `PATCH` · `DELETE`. Use plural resource nouns in paths (for example, `/api/games`, `/api/users`), avoid action verbs in resource URLs where an HTTP method expresses the operation, and use path parameters for resource identifiers (for example, `/api/games/:gameId`). Define request/response contracts **before** connecting the UI. Detailed endpoint contracts are finalized in each feature phase.
 
 ### Endpoint reference
 
@@ -198,7 +204,7 @@ For every backend feature: user story → data models → request/response contr
 
 ## 🚨 7. Error handling
 
-One consistent error format on the backend; meaningful UI states on the frontend — never raw errors.
+One consistent error format on the backend; meaningful UI states on the frontend — never raw errors or stack traces. The `success`, `message`, and `code` fields are required for an error response; `errors` is an object or `null`.
 
 | Code | Meaning |
 |---|---|
@@ -210,7 +216,24 @@ One consistent error format on the backend; meaningful UI states on the frontend
 | `429` | Too Many Requests |
 | `500` | Internal Server Error |
 
-**Frontend UI states:** error message · retry · empty · loading · skeleton · offline indicator
+**Standard error response:**
+
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "code": "VALIDATION_ERROR",
+  "errors": {
+    "email": "Invalid email address"
+  }
+}
+```
+
+- `errors` is `null` when field-level details do not apply.
+- HTTP status codes remain independent of the application error `code` (for example: 400, 401, 403, 404, 409, 429, 500).
+- Never expose stack traces, SQL details, secrets, or internal server information to the client.
+
+**Frontend UI states:** error message · retry · empty · loading · skeleton · offline indicator. Display user-facing messages through Sileo.
 
 ---
 
@@ -307,17 +330,38 @@ src/
 - **Infinite-scroll lists** (Explore, Community): reset loaded results whenever the query, filters, or sort change; keep search, filters, and sort as combined state rather than overwriting one another.
 - Never duplicate server data across RTK Query and hand-maintained slices without a specific reason.
 
-### Form rules
+### Form and validation rules
 
-- React Hook Form for state and submission; Yup for reusable schemas.
-- Show field-level errors and handle server-side validation errors.
-- Block resubmission while a request is in progress; give clear success and failure feedback.
+- **Frontend:** React Hook Form for form state/submission and Yup for validation schemas.
+- **Backend:** validate incoming data with straightforward, explicit TypeScript checks in the relevant request/service flow. Do not add a separate backend validation library for now.
+- The backend validates every incoming request independently; frontend validation is for user experience and never replaces server validation.
+- Authorization and ownership checks are separate from input validation and must always run on the backend.
+- Show field-level errors and handle server-side validation errors. Block resubmission while a request is in progress; use Sileo for user-facing success/failure feedback.
 
 ---
 
-## 🧭 10. Scope and philosophy
+## 🔐 10. Environment variables
 
-**Later learning stage (after the main build):** Docker → CI/CD. Testing and deployment are part of the main roadmap (PRD phases 14–15).
+- Add an environment variable only when a feature or deployment requirement needs it; do not create a speculative list of unused variables.
+- Backend secrets and credentials stay on the backend/server. Never expose secrets through frontend variables or client bundles.
+- Vite variables prefixed with `VITE_` are public and must contain only values safe to expose (for example, the public API base URL).
+- `.env` files containing real values must be excluded from Git. Keep a `.env.example` with variable names and safe placeholders, never real secrets.
+- Keep development and production configuration separate. Production secrets are configured on the VPS/deployment environment, not committed to the repository.
+- Expected variables when the corresponding feature is implemented may include `DATABASE_URL`, `CLIENT_URL`, `PORT`, `SESSION_SECRET`, Cloudflare R2 credentials/bucket settings, and `VITE_API_URL`. Add only the ones actually required and document each when introduced.
+
+## 🚀 11. Deployment architecture
+
+- **Infrastructure direction:** one ArvanCloud VPS is intended to host GameVault and other projects. The VPS is a shared host, not a separate VPS per project.
+- **Project layout:** GameVault frontend and backend live together in one project directory and are deployed on the same VPS; they are not deployed to separate hosting providers.
+- **Containers:** use Docker (with Docker Compose where appropriate) to run the GameVault frontend and backend as separate services/containers within the same project. This does not make them separate projects or separate servers.
+- **Reverse proxy:** use Nginx as the public entry point and reverse proxy. It routes the site traffic to the frontend service and API traffic (for example `/api`) to the backend service, and handles domain/HTTPS configuration.
+- **External managed services:** Neon PostgreSQL remains the database provider and Cloudflare R2 remains the content-image object storage provider; neither is hosted inside the GameVault application containers.
+- **PM2:** do not run PM2 inside the Docker-managed GameVault services by default. PM2 may be used for other projects on the shared VPS when their deployment approach calls for it.
+- Exact VPS sizing, Docker Compose files, Nginx configuration, domains, TLS/SSL, backups, monitoring, and production hardening are implemented in Phase 15, not prematurely in Phase 0.
+
+## 🧭 12. Scope and philosophy
+
+**Deployment learning and implementation:** Docker and Nginx are part of the planned deployment work in PRD Phase 15. CI/CD can be added when it provides practical value; it is not required to make the first deployment.
 
 | Principle | Meaning |
 |---|---|

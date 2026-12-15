@@ -1,14 +1,15 @@
+
 import "./Header.css";
 
 import { Link } from "react-router";
 
-import { IoNotificationsOutline } from "react-icons/io5";
-import { IoPersonCircleOutline } from "react-icons/io5";
+import { IoNotificationsOutline, IoPersonCircleOutline } from "react-icons/io5";
 import { FiLogOut } from "react-icons/fi";
 
 import GamevaultLogo from "../../assets/logo/GamevaultLogo";
 import ProfileThemeToggle from "../profile/profileThemeToggle/ProfileThemeToggle";
-import { useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 
 const formatTimestamp = (date: Date | string | number) => {
   const value = new Date(date);
@@ -51,7 +52,7 @@ const dummyNotifications = [
   },
   {
     id: 4,
-    message: "You have received a new message. ",
+    message: "You have received a new message.",
     createdAt: new Date(),
   },
 ];
@@ -59,8 +60,38 @@ const dummyNotifications = [
 export default function Header() {
   const [openHeaderOptions, setOpenHeaderOptions] = useState(false);
   const [openNotifications, setOpenNotifications] = useState(false);
-  const openOptions = openHeaderOptions ? "block" : "none";
-  const notifications = openNotifications ? "block" : "none";
+
+  const notificationRef = useRef<HTMLDivElement | null>(null);
+  const profileOptionsRef = useRef<HTMLDivElement | null>(null);
+
+  // Close menus when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target;
+
+      if (!(target instanceof Node)) return;
+
+      if (
+        notificationRef.current &&
+        !notificationRef.current.contains(target)
+      ) {
+        setOpenNotifications(false);
+      }
+
+      if (
+        profileOptionsRef.current &&
+        !profileOptionsRef.current.contains(target)
+      ) {
+        setOpenHeaderOptions(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <header className="private-header">
@@ -73,72 +104,109 @@ export default function Header() {
       </Link>
 
       <div className="private-header-actions">
-        {/* TODO: link to /notifications and drive the unread dot from real notifications */}
+
+        {/* Notifications */}
         <div
-          className="private-header-bell"
-          aria-label="Notifications"
-          onClick={() => setOpenNotifications(openNotifications ? false : true)}
+          className="notification-container"
+          ref={notificationRef}
         >
-          <IoNotificationsOutline size={26} />
-          {dummyUser.hasUnreadNotifications && (
-            <span className="private-header-unread" />
-          )}
+          <div
+            className="private-header-bell"
+            aria-label="Notifications"
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              setOpenNotifications((prev) => !prev);
+              setOpenHeaderOptions(false);
+            }}
+          >
+            <IoNotificationsOutline size={26} />
+
+            {dummyUser.hasUnreadNotifications && (
+              <span className="private-header-unread" />
+            )}
+          </div>
+
+          <div
+            className="notifications-popup"
+            style={{
+              display: openNotifications ? "block" : "none",
+            }}
+          >
+            <ul>
+              {dummyNotifications.map((notification) => {
+                const timestamp = formatTimestamp(notification.createdAt);
+
+                return (
+                  <li key={notification.id}>
+                    <span className="notification-icon">
+                      <IoNotificationsOutline
+                        size={28}
+                        color="var(--color-accent)"
+                      />
+                    </span>
+
+                    <p>{notification.message}</p>
+
+                    <div className="notification-timestamp">
+                      <span>{timestamp.day}</span>
+                      <span>{timestamp.time}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
 
-        <div className="notifications-popup" style={{ display: notifications }}>
-          <ul>
-            {dummyNotifications.map((notification) => {
-              const timestamp = formatTimestamp(notification.createdAt);
-
-              return (
-                <li key={notification.id}>
-                  <span className="notification-icon">
-                    <IoNotificationsOutline
-                      size={28}
-                      color="var(--color-accent)"
-                    />
-                  </span>
-
-                  <p>{notification.message}</p>
-
-                  <div className="notification-timestamp">
-                    <span>{timestamp.day}</span>
-                    <span>{timestamp.time}</span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        {/* TODO: turn into the avatar menu (Settings, Theme, Log out) */}
+        {/* Profile Options */}
         <div
-          className="private-header-user"
-          onClick={() => setOpenHeaderOptions(openHeaderOptions ? false : true)}
+          className="profile-options-container"
+          ref={profileOptionsRef}
         >
-          <span className="private-header-avatar">{dummyUser.initial}</span>
-          <span className="private-header-name">{dummyUser.displayName}</span>
-        </div>
-        <div
-          className="header-profile-options"
-          style={{ display: openOptions }}
-        >
-          <ul>
-            <li>
-              <Link to={"/profile"} className="li-link">
-                Profile <IoPersonCircleOutline size={24} />
-              </Link>
-            </li>
+          <div
+            className="private-header-user"
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              setOpenHeaderOptions((prev) => !prev);
+              setOpenNotifications(false);
+            }}
+          >
+            <span className="private-header-avatar">
+              {dummyUser.initial}
+            </span>
 
-            <li>
-              Theme
-              <ProfileThemeToggle size="24px" />
-            </li>
-            <li>
-              Logout <FiLogOut size={20} />
-            </li>
-          </ul>
+            <span className="private-header-name">
+              {dummyUser.displayName}
+            </span>
+          </div>
+
+          <div
+            className="header-profile-options"
+            style={{
+              display: openHeaderOptions ? "block" : "none",
+            }}
+          >
+            <ul>
+              <li>
+                <Link to="/profile" className="li-link">
+                  Profile <IoPersonCircleOutline size={24} />
+                </Link>
+              </li>
+
+              <li>
+                Theme
+                <ProfileThemeToggle size="24px" />
+              </li>
+
+              <li>
+                Logout <FiLogOut size={20} />
+              </li>
+            </ul>
+          </div>
         </div>
+
       </div>
     </header>
   );

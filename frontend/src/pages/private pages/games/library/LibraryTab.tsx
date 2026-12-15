@@ -224,7 +224,7 @@ export default function LibraryTab() {
         )}
 
         {library !== null && library.games.length > 0 && (
-          <div className="library-grid">
+          <div className="library-grid library-grid--vertical">
             {library.games.map((game) => (
               <LibraryGameCard key={game.id} game={game} />
             ))}

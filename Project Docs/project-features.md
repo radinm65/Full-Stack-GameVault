@@ -1,11 +1,12 @@
 # 🎮 GameVault — Features
 
 > **Document:** `project-features.md`
+> **Updated:** 2026-12-13
 > **Purpose:** What each feature does and which rules apply to it. Release timing is in the PRD, page layout in Figma Todos, and technology/data decisions in Architecture.
 
 **Related docs:** [PRD](./Game-Vault-PRD.md) · [Figma Todos](./Figma-Todos.md) · [Architecture](./project-architecture.md)
 
-> 📌 If this document disagrees with the PRD or `Figma-Todos.md`, those two win.
+> 📌 PRD owns scope and roadmap; Architecture owns technical decisions; this document owns feature behavior; Figma Todos owns visual/design requirements.
 
 ---
 
@@ -80,7 +81,7 @@ Saved and Wishlist stay distinct — never the same concept twice. Each game sec
 
 **Games** is one primary destination with two tabs, **Explore** first and then **Library** (signed in), plus a **Wishlist** button that opens a modal.
 
-**The catalog is curated.** Game records are added to Game Vault's own database by the project owner and served by the custom API — there is no external game-data provider, and regular users cannot add games. Game images are static files in the frontend's `public` directory; each game record carries the image's relative path (e.g. `/images/games/cyberpunk-2077.webp`).
+**The catalog is curated.** Game records are added to Game Vault's own database by the project owner and served by the custom API — there is no external game-data provider, and regular users cannot add games. Game covers and screenshots are stored in Cloudflare R2. Each game record stores the image URL or R2 object key; PostgreSQL does not store image binaries. The frontend `public` directory is reserved for static UI assets such as logos, icons, and decorative backgrounds.
 
 **Game card (compact):** title · release year · genre · rating (from one consistent, identified source) · **one fixed estimated-playtime value in hours** (a single integer like `50 hours`, never a range). Estimated playtime approximates completing the main story; it is descriptive metadata and **never** an achievement rule.
 
@@ -168,7 +169,7 @@ Achievements **belong to games**. They are *not* a separate page or navigation i
 
 1. The user clicks **Start Game** → a session begins and the action becomes **Exit Game**.
 2. The active timer runs; conditions are checked **during** the session at meaningful events/thresholds (not continuously for every achievement).
-3. When a condition is met, the achievement unlocks immediately and a **toast** (Sonner or equivalent) appears.
+3. When a condition is met, the achievement unlocks immediately and a **Sileo toast** appears.
 4. **Exit Game** ends the session and saves its final data.
 
 The frontend may run the timer and trigger threshold checks, but the **backend validates conditions and persists unlocks**, and duplicate unlock records are prevented. The estimated playtime shown on Explore is separate from achievement thresholds and must never be used to infer completion.
@@ -275,7 +276,7 @@ Profile statistics: games played · games completed · total playtime · number 
 
 Images are part of several real features. **Possible uploads:** profile avatar · profile cover · collection cover · review images *(if implemented)*.
 
-> 🎮 This covers **user uploads only**. Game images are not uploaded by users: they are curated static assets in the frontend `public` directory, referenced from the database by relative path.
+> 🎮 Game images are curated by the project owner, but their files are stored in Cloudflare R2 just like user-uploaded content. The frontend `public` directory is only for static UI assets (logos, icons, decorative backgrounds, etc.).
 
 ```mermaid
 flowchart TD
@@ -289,7 +290,7 @@ flowchart TD
     H --> I[(Database)]
 ```
 
-**Frontend must support:** drag and drop · preview · file type validation · file size validation · removing selected images.
+**Frontend must support:** drag and drop · preview · file type validation · file size validation · removing selected images. The backend independently validates file content/type and size before sending it to R2. Store only the resulting URL/object key in PostgreSQL; do not store image binaries in the database.
 
 ---
 

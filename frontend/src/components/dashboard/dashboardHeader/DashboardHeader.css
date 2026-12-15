@@ -94,4 +94,14 @@
     .dashboard-header-welcome {
         font-size: 15px;
     }
+
+    .dashboard-search:focus-within:after{
+    content: "Press Enter";
+    color: var(--color-text);
+    border-radius: 15px;
+    padding: 0 10px;
+    font-size: 14px;
+    background-color: var(--color-surface-secondry);
+    position: relative;
+}
 }
