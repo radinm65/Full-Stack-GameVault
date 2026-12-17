@@ -2,7 +2,7 @@
 
 > **Document:** `Figma-Todos.md`
 > **Purpose:** Define the public pages, the five primary navigation items of the web app, the pages and sections inside each, the global UI requirements (palette, buttons, shared components, modals), and every frame and state that must be designed in Figma. Use it as the checklist for the design phase.
-> **Updated:** 2026-12-13
+> **Updated:** 2026-12-16
 > **Source of decisions:** [PRD](./Game-Vault-PRD.md) for product scope, [Architecture](./project-architecture.md) for technical decisions, and [Features](./project-features.md) for behavior.
 
 **Related docs:** [PRD](./Game-Vault-PRD.md) · [Features](./project-features.md) · [Architecture](./project-architecture.md)
@@ -42,7 +42,7 @@ Design **exactly five** primary navigation items:
 | 1 | **Dashboard** | `/dashboard` | Signed in |
 | 2 | **Games** (internal tabs: **Explore** · **Library**) | `/games` | Public (Library: signed in) |
 | 3 | **Community** | `/community` | Public view; signed-in actions |
-| 4 | **Collections** | `/collections` | Signed in (public collections viewable by others) |
+| 4 | **Collections** | `/collections` | Signed in; owner-only (all collections are private) |
 | 5 | **Profile** | `/users/:username` (your own) | Public, subject to visibility |
 
 Use the same five primary destinations in the mobile bottom navigation.
@@ -113,25 +113,23 @@ Messages (`/messages`), Notifications (`/notifications`), and Settings (`/settin
 
 **Purpose:** One primary destination for the catalogue and the user's library. The page has **two tabs — Explore first, then Library** — and a **Wishlist button** that opens a modal.
 
-> 🎮 The catalogue is curated by the project owner, so there is **no "add a game" action or form for users** anywhere in the design. Game artwork is curated by the project owner and delivered from Cloudflare R2 (WebP/AVIF where appropriate), so design loading and image-fallback states for unavailable remote images.
+> 🎮 The catalogue is curated by the project owner, so there is **no "add a game" action or form for users** anywhere in the design. Game artwork is curated by the project owner and delivered from Neon Object Storage (WebP/AVIF where appropriate), so design loading and image-fallback states for unavailable remote images.
 
 ### 3.1 Explore tab — `/games`
 
 The public game catalogue.
 
-**Game card (compact):** title · release year + genre (may share a metadata row) · rating (with a consistent, clearly identified source) · **one fixed estimated-playtime value in hours** (a single integer such as `50 hours`, never a range; descriptive metadata only, not an achievement rule).
+**Game card (compact):** title · release year + one primary genre (may share a metadata row) · average rating from user reviews · **one fixed estimated-playtime value in hours** (a single integer such as `50 hours`, never a range; descriptive metadata only, not an achievement rule).
 
 **Search and filters — confirmed scope** (do **not** add a generic "More Filters" section):
 
 | # | Control | Pattern |
 |---|---|---|
 | 1 | **Game title** | Search input, debounced, with a clear-search action |
-| 2 | **Genre** | Selectable chips/buttons grouped together; multi-select recommended; clear active state |
+| 2 | **Genre** | Single-select primary genre control; one genre per game |
 | 3 | **Release year** | Year range in a small popover with **Apply** and **Reset** |
-| 4 | **Developer** | Dropdown (searchable if the list is long); single vs multi-select to finalize |
-| 5 | **Platform** | Dropdown, multi-select recommended; selected values shown clearly |
-| 6 | **Rating** | Min/max range in a small popover (numeric inputs + slider), Apply / Reset |
-| 7 | **Estimated playtime** | Min/max hour range in a small popover (numeric inputs + slider), Apply / Reset; same field shown on cards |
+| 4 | **Rating** | Min/max range in a small popover (numeric inputs + slider), based on user-review average; Apply / Reset |
+| 5 | **Estimated playtime** | Min/max hour range in a small popover (numeric inputs + slider), Apply / Reset; same field shown on cards |
 
 **Sorting** (visually separate from filters): **Name** (A→Z / Z→A) · **Rating** (lowest→highest / highest→lowest) · **Estimated playtime** (shortest→longest / longest→shortest). Playtime sorting uses estimated game playtime, not the user's tracked hours. Do not expose relevance, popularity, or release-date sorting.
 
@@ -162,12 +160,12 @@ The signed-in user's personal library, the second tab. Guests see a sign-in prom
 ### 3.3 Game Details — `/games/:gameId`
 
 - 🖼️ Cover artwork and/or hero backdrop.
-- 📝 Title and metadata: release date, genres, platforms, developer, publisher where available.
+- 📝 Title and metadata: release year, one primary genre, publisher. The MVP catalog is PC-only; no platform or separate developer field.
 - 📄 Description (expandable when long).
 - 📸 Screenshots/media gallery with a lightbox; trailer only when available.
 - ⭐ Rating and rating distribution, if supported.
 - ➕ Actions: Add to Library, change library status, Add to Wishlist, Favorite *(optional)*, Add to Collection, Rate/Review, and **Start Game / Exit Game** (see below).
-- 💬 Reviews list with helpful and report actions.
+- 💬 Reviews list with rating and content; users can edit/delete their own review. No helpful/report actions in the MVP.
 - 🏆 **Achievements section** (no separate top-level Achievements page).
 - 🎯 Related or similar games where supported.
 
@@ -202,18 +200,18 @@ The signed-in user's personal library, the second tab. Guests see a sign-in prom
 
 ### 4.1 My Collections
 
-- Collection cards: cover, name, visibility, game count.
-- Create Collection action; edit, delete, change visibility when permitted.
+- Collection cards: name, game count, last-updated information (no cover or visibility badge).
+- Create Collection action; edit name/description and delete. Collections are private to their owner.
 - Empty, loading, and error states.
 
 ### 4.2 Collection Details
 
-- Cover, title, description, owner (linked to the owner's profile), Public/Private label.
+- Title, description, game count, last-updated information.
 - Game grid; owner actions to edit, delete, add, and remove games.
-- Public collections may be viewed by others; private collections only by their owner.
-- States: empty collection · private · public · not found / no access.
+- All collections are private and visible only to their owner.
+- States: empty collection · loading · error · not found / no access.
 
-**Create / edit fields:** name · description · optional cover image · visibility · games to include. Design create, edit, delete-confirmation, empty, loading, and error states.
+**Create / edit fields:** name · description · games to include. No cover-image or visibility controls; collections are private to their owner. Design create, edit, delete-confirmation, empty, loading, and error states.
 
 ### Collections vs. Library
 
@@ -268,7 +266,7 @@ The signed-in user's personal library, the second tab. Guests see a sign-in prom
 The **Profile** nav item opens the current user's own profile; other users' profiles use the same layout.
 
 - **Header:** avatar, optional cover/banner, display name and username, bio, Follow/Unfollow (direct toggle), follower/following counts, high-level gaming stats where supported.
-- **Tabs:** Overview (recent activity, selected games) · Library (only games shown publicly) · Reviews · Collections (public) · Activity (public history).
+- **Tabs:** Overview (recent activity, selected games) · Library (only games shown publicly) · Reviews · Activity (public history). Collections are visible only to the owner.
 - Owner-only: Edit Profile (modal) and a settings entry point. Owner-only actions appear only on the own profile.
 - Followers/Following open as a list (modal or panel).
 - States: own profile · other user · empty · private/restricted · not found.
@@ -279,7 +277,7 @@ Direct player-to-player chat — not a Discord-style server or group chat. Reach
 
 - **Desktop:** conversation list on the left, selected conversation on the right, composer at the bottom.
 - **Mobile:** list screen → conversation with a back arrow.
-- Avatar/name, message history, timestamps, sending/connection state, text input, Send action, latest-message preview, unread indicator.
+- Avatar/name, message history, timestamps, sending/connection state, text input, Send action, latest-message preview, unread indicator. For outgoing messages, show a single check while `isRead = false` and a double check when `isRead = true` (the recipient has read the message).
 - States: no conversation selected · empty conversation · sending / sent / failed · connected / reconnecting / offline.
 - Show online/offline presence on avatars where it appears. Do not promise delivery while disconnected.
 
@@ -420,14 +418,13 @@ Reuse one pattern per kind instead of inventing a style per action.
 | **Wishlist modal** | Wishlist button on the Games page; Dashboard Wishlist "See All" | Wishlisted games with count; open Game Details, remove, move to Library (choose status); empty state with a CTA to Explore. Full-screen or bottom sheet on mobile |
 | Add / change Library status | Game Details, game card | Status selection (Playing, Saved, Completed), Save, Cancel |
 | Add to Collection | Game Details | Pick an existing collection or create one, Save |
-| Create / Edit Collection | My Collections, Add-to-Collection flow, owner menu | Name, description, visibility, optional cover, games, Save, Cancel |
+| Create / Edit Collection | My Collections, Add-to-Collection flow, owner menu | Name, description, games, Save, Cancel (private collection; no cover/visibility fields) |
 | Delete Collection | Collection owner menu | Explain the consequence, Delete, Cancel |
 | Remove game | Library, Collection | Confirm only destructive removals; state whether it leaves the Library or only the Collection. Wishlist add/remove stays a direct toggle |
 | Review editor / edit review | Game Details, own review menu | Rating, text, Save, Cancel |
-| Report review | Review menu | Reason, optional detail, Submit, Cancel |
 | Image lightbox | Screenshot or artwork | Large image, next/previous, close |
 | Edit Profile | Own profile | Display name, bio, avatar/cover, Save, Cancel |
-| Upload / crop image | Avatar, profile cover, collection cover | Choose file, preview/crop, Save, Cancel |
+| Upload / crop image | Avatar, profile cover | Choose file, preview/crop, Save, Cancel |
 | Followers / Following list | Profile | Scrollable user list with Follow/Unfollow |
 | Mobile Explore filter drawer/modal | Explore | Filters, Apply, Clear all, Close |
 | Range popovers | Explore | Release Year, Rating, and Estimated Playtime: Min/Max controls, Apply, Reset |
@@ -563,7 +560,7 @@ Then **prototype** the key journeys: Home → Register/Login → Dashboard, Expl
 ### 🎮 Explore and games
 
 - [ ] Game cards show title, release year, genre, rating, and one fixed estimated-playtime number.
-- [ ] Search/filter scope is title, genre, release-year range, developer, platform, rating range, and estimated-playtime range — no "More Filters".
+- [ ] Search/filter scope is title, one primary genre, release-year range, rating range, and estimated-playtime range — no developer or platform filters in the PC-only MVP; no "More Filters".
 - [ ] Result count, active filter chips, and clear-all are designed.
 - [ ] Sorting is Name, Rating, and Estimated Playtime, each ascending/descending.
 - [ ] Infinite scroll, loading, empty, and error states are designed; mobile filters use a drawer or modal.

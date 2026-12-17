@@ -1,7 +1,7 @@
 # 🎮 GameVault — Features
 
 > **Document:** `project-features.md`
-> **Updated:** 2026-12-13
+> **Updated:** 2026-12-16
 > **Purpose:** What each feature does and which rules apply to it. Release timing is in the PRD, page layout in Figma Todos, and technology/data decisions in Architecture.
 
 **Related docs:** [PRD](./Game-Vault-PRD.md) · [Figma Todos](./Figma-Todos.md) · [Architecture](./project-architecture.md)
@@ -34,7 +34,7 @@ It is intentionally **not** an infinitely complex commercial product — it shou
 |---|---|
 | **Frontend** | React, TypeScript, Redux Toolkit, RTK Query, modern architecture, responsive UI, advanced CSS |
 | **Backend** | REST API, backend architecture, authentication and authorization |
-| **Data** | Relational design, document-store concepts (MongoDB, planned for the advanced phase), caching (Redis, planned for the advanced phase) |
+| **Data** | Relational design (PostgreSQL), document storage for chat messages (MongoDB Atlas), optional caching/support layer (Redis, later) |
 | **Real-time and offline** | Socket.IO (chat, presence, notifications), PWA and offline functionality |
 | **Craft** | Professional project structure |
 
@@ -81,18 +81,16 @@ Saved and Wishlist stay distinct — never the same concept twice. Each game sec
 
 **Games** is one primary destination with two tabs, **Explore** first and then **Library** (signed in), plus a **Wishlist** button that opens a modal.
 
-**The catalog is curated.** Game records are added to Game Vault's own database by the project owner and served by the custom API — there is no external game-data provider, and regular users cannot add games. Game covers and screenshots are stored in Cloudflare R2. Each game record stores the image URL or R2 object key; PostgreSQL does not store image binaries. The frontend `public` directory is reserved for static UI assets such as logos, icons, and decorative backgrounds.
+**The catalog is curated.** Game records are added to Game Vault's own database by the project owner and served by the custom API — there is no external game-data provider, and regular users cannot add games. Game covers and screenshots are stored in Neon Object Storage. Each game record stores an object-key prefix; PostgreSQL does not store image binaries. The frontend `public` directory is reserved for static UI assets such as logos, icons, and decorative backgrounds.
 
 **Game card (compact):** title · release year · genre · rating (from one consistent, identified source) · **one fixed estimated-playtime value in hours** (a single integer like `50 hours`, never a range). Estimated playtime approximates completing the main story; it is descriptive metadata and **never** an achievement rule.
 
 | Capability | Behavior |
 |---|---|
 | Title search | Debounced, with a clear-search action |
-| Genre | Selectable chips; multi-select recommended |
+| Genre | Exactly one primary genre per game; allowed values: `Action`, `RPG`, `Adventure`, `Shooter`, `Strategy`, `Racing`; filter by one selected genre |
 | Release year | Year range in a popover with Apply / Reset |
-| Developer | Dropdown (searchable if long) |
-| Platform | Dropdown, multi-select recommended |
-| Rating | Min/max range popover (numeric inputs + slider) |
+| Rating | Average of user review ratings; min/max range popover |
 | Estimated playtime | Min/max hour range popover (numeric inputs + slider) |
 | Sorting | **Name** (A→Z / Z→A) · **Rating** (low→high / high→low) · **Estimated playtime** (shortest→longest / longest→shortest) |
 | Loading | **Infinite scroll** on controlled pagination/cursor requests |
@@ -105,15 +103,15 @@ Saved and Wishlist stay distinct — never the same concept twice. Each game sec
 - Loading, empty (with clear-filters), error, loading-more, and end-of-results states; mobile filters open in a drawer/modal.
 
 ```
-/games?genre=rpg&platform=pc&sort=rating&order=desc
+/games?genre=RPG&sort=rating&order=desc
 ```
 
 > Filters, sort, and tab state should be reflected in the **URL** where appropriate.
 
 ### 🕹️ Game details — `/games/:gameId`
 
-- **Shows:** cover/hero artwork, title and metadata, release date, genres, platforms, developer, publisher, description (expandable), screenshots/media gallery (trailer only when available), rating and distribution, reviews, achievements, related games.
-- **User actions:** add to Library · change Library status · add to Wishlist · favorite/unfavorite *(optional)* · add to Collection · rate/review (helpful/report on reviews) · **Start Game / Exit Game**.
+- **Shows:** cover/hero artwork, title and metadata, release year, one primary genre, publisher, description (expandable), screenshots/media gallery (trailer only when available), average user rating and distribution, reviews, achievements, related games. The MVP catalog is PC-only; no platform or separate developer field is stored.
+- **User actions:** add to Library · change Library status · add to Wishlist · favorite/unfavorite *(optional)* · add to Collection · rate/review · **Start Game / Exit Game**.
 - **Page order:** Game information → Reviews → Achievements → Related games.
 
 ### 📚 Library — `/games?tab=library`
@@ -125,6 +123,8 @@ The signed-in user's personal library and the second tab within Games. Guests se
 | ▶️ Playing | Games currently being played |
 | 🔖 Saved | Already in the library, not started yet (distinct from Wishlist) |
 | ✅ Completed | Finished games |
+
+`user_games` is the single user/game relation. `is_wishlisted` is independent of nullable `status`: `status = NULL` means wishlist-only; a non-null status means the game is in the Library. A game may be both wishlisted and in the Library. `last_played` stores the timestamp when that user last played that game; the backend updates it when a game session is registered and the Dashboard can use it to identify the most recently played game.
 
 **Each entry:** game · status · tracked playtime/progress where supported. Users **never type played hours** — tracked sessions are the source. Card or compact-list view; empty state with a CTA to Explore.
 
@@ -142,14 +142,14 @@ Curated groups of games around a theme, mood, franchise, or preference, e.g. *My
 
 | Fields | Actions | Visibility |
 |---|---|---|
-| Name, description, optional cover image, visibility, games | Create, edit, delete (with confirmation), add/remove games, change visibility | 🌍 Public (viewable by others) or 🔒 Private (owner only) |
+| Name, description, games, last-updated timestamp | Create, edit name/description, delete (with confirmation), add/remove games | 🔒 Private — owner only |
 
-My Collections shows cards (cover, name, visibility, game count) and a Create action; Collection Details shows cover, title, description, owner, visibility label, and the game grid.
+Collections have no cover image or visibility setting. My Collections shows name, game count, and last-updated information; Collection Details shows title, description, and the game grid.
 
 ### 📝 Reviews and ratings
 
-**Users can:** rate games · write / edit / delete reviews · mark reviews helpful · report reviews.
-**A review contains:** author · game · rating · title · content · images *(if supported)* · helpful count · created/updated dates.
+**Users can:** rate games · write, edit, and delete their own review. Each user can submit only one review per game; PostgreSQL enforces this with `UNIQUE (user_id, game_id)`. The owner may edit or delete that review.
+**A review contains:** author · game · rating (1–5) · content · created date. There is no review title, image upload, helpful/report feature, or updated timestamp in the MVP. The game's displayed rating is the average of its users' review ratings; the database also tracks the review count.
 
 > ⚠️ **Ownership is enforced on the backend.** A user can only edit/delete **their own** review.
 
@@ -192,7 +192,7 @@ A primary destination: the Profile item opens your own profile, and other player
 
 | Information | Tabs | Actions |
 |---|---|---|
-| Avatar, optional cover/banner, display name and username, bio, follower/following counts, high-level gaming stats | Overview · Library (only games the owner shows publicly) · Reviews · Collections (public) · Activity (public) | Follow / unfollow, message; **owner-only:** Edit Profile (modal), settings access |
+| Avatar, optional cover/banner, display name and username, bio, follower/following counts, high-level gaming stats | Overview · Library (only games the owner chooses to show) · Reviews · Activity; Collections are visible only to their owner | Follow / unfollow, message; **owner-only:** Edit Profile (modal), settings access |
 
 The same layout serves your own profile and others'. Followers/Following open as a list. Design own, other-user, empty, private/restricted, and not-found states.
 
@@ -243,8 +243,12 @@ flowchart LR
 
 | Concern | Handled by |
 |---|---|
-| Persistent message operations | **REST API** |
+| Conversation metadata and the two participants | **PostgreSQL (Neon)** |
+| Persistent message documents and history | **MongoDB** — one document per message, with one `conversationId`, one `senderId`, `content`, `createdAt`, and `isRead` (boolean, initially `false`) |
+| Message history API and authorization | **REST API** |
 | Real-time delivery and presence | **Socket.IO** (one shared authenticated connection) |
+
+A conversation is strictly one-to-one: it has exactly two distinct participants stored in PostgreSQL. Before reading, sending, or joining a conversation, the backend verifies that the authenticated user is one of those participants. When the recipient reads a message, the backend sets that message’s `isRead` to `true`; the sender sees a double-check indicator. While `isRead` is `false`, the sender sees a single-check indicator. No custom MongoDB indexes are planned initially; the default `_id` index remains.
 
 **Online presence:** shown as online/offline, derived server-side from authenticated socket connections (never from a client claim). It must be multi-tab/device safe: closing one tab does not mark the user offline while another connection remains.
 
@@ -256,8 +260,9 @@ Notifications live on their own page, `/notifications`.
 
 - A notification list with an **unread indicator**; the header bell shows the same indicator and links to the page.
 - **Mark one** or **mark all** as read.
-- Each item links to the related profile, message, or content.
-- Types: new followers, new messages, and other meaningful implemented social events. Do not generate notifications for features that do not exist.
+- Each item navigates by notification type to a general destination (Messages, Community, Games) or to the actor’s profile when available; there is no deep link to a specific content item.
+- Each notification stores its recipient, optional actor, a typed event, read state, and creation time. The `type` is an enum (for example: `new_follower`, `new_message`, `game_added_to_wishlist`, `game_started`, `game_completed`, `new_review`, `achievement_unlocked`).
+- There is no `message` text field and no `reference_id`. The frontend maps `type` to generic display text and visual treatment; it may show the actor's display name when `actor_id` is present. The notification row itself does not carry a game/review/message target, so click-through uses a type-level destination (for example, `/messages`, `/community`, `/games`, or the actor's profile), not a specific content item. Do not generate notifications for features that do not exist.
 - States: unread, all read, empty, loading, error.
 
 Real-time delivery uses the shared Socket.IO connection (advanced phase).
@@ -274,9 +279,9 @@ Profile statistics: games played · games completed · total playtime · number 
 
 ## 7. Image upload
 
-Images are part of several real features. **Possible uploads:** profile avatar · profile cover · collection cover · review images *(if implemented)*.
+Images are part of several real features. **Uploads:** profile avatar · profile cover. Game covers and screenshots are curated by the project owner. Collections have no cover image and review images are outside MVP scope.
 
-> 🎮 Game images are curated by the project owner, but their files are stored in Cloudflare R2 just like user-uploaded content. The frontend `public` directory is only for static UI assets (logos, icons, decorative backgrounds, etc.).
+> 🎮 Game images and user profile uploads are stored in Neon Object Storage (S3-compatible). The frontend `public` directory is only for static UI assets (logos, icons, decorative backgrounds, etc.).
 
 ```mermaid
 flowchart TD
@@ -290,7 +295,7 @@ flowchart TD
     H --> I[(Database)]
 ```
 
-**Frontend must support:** drag and drop · preview · file type validation · file size validation · removing selected images. The backend independently validates file content/type and size before sending it to R2. Store only the resulting URL/object key in PostgreSQL; do not store image binaries in the database.
+**Frontend must support:** drag and drop · preview · file type validation · file size validation · removing selected images. The backend independently validates file content/type and size before sending it to Neon Object Storage. Store only the object key/prefix in PostgreSQL; do not store image binaries in the database.
 
 ---
 
